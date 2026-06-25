@@ -1,0 +1,6 @@
+{
+  "name": "Standardized Psychometric Testing Portal",
+  "description": "A polished multi-test psychometric suite simulating WPT-R, CCAT, Raven's Matrices, Cattell CFIT, PICA speed-sorting, BART, SHL Verify G+, Saville Swift, DAT, and Korn Ferry Talent Q with real-time adaptive routing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -20,6 +20,9 @@ import {
   Database
 } from 'lucide-react';
 import { Question, UserAnswers, TelemetryEvent, SubDomain } from '../types';
+import { BVA_VALUES } from '../data/bva_values';
+import { SVQ_STATEMENTS } from '../data/svq_statements';
+import { Heart, Sparkles, User as UserIcon, Sliders, Scale } from 'lucide-react';
 
 interface FeedbackScreenProps {
   questions: Question[];
@@ -47,6 +50,8 @@ export default function FeedbackScreen({
   const isShl = questions.some(q => q.subDomain.startsWith('shl_'));
   const isSaville = questions.some(q => q.subDomain.startsWith('saville_'));
   const isWatsonGlaser = questions.some(q => q.subDomain.startsWith('watson_glaser_'));
+  const isBva = questions.some(q => q.subDomain === 'bva_values');
+  const isSvq = questions.some(q => q.subDomain === 'svq_values');
 
   let testName = "Wonderlic (WPT-R)";
   if (isPica) {
@@ -67,6 +72,10 @@ export default function FeedbackScreen({
     testName = "Saville Swift Series";
   } else if (isWatsonGlaser) {
     testName = "Watson-Glaser (WGCTA) Critical Thinking";
+  } else if (isBva) {
+    testName = "Barrett Values Assessment (BVA)";
+  } else if (isSvq) {
+    testName = "Schwartz Values Questionnaire (SVQ)";
   }
 
   // Parse GBA analytics from telemetry if available
@@ -196,7 +205,68 @@ export default function FeedbackScreen({
     return { level: 'Developing Data Auditor', desc: 'Tends to bypass complex contradictions. Benefits from systematic review of metric logic constraints.' };
   };
 
+  const getBvaInterpretation = () => {
+    const coreCount = BVA_VALUES.filter(v => answers[v.id] === 'core').length;
+    if (coreCount >= 5) {
+      return { 
+        level: 'Fully Aligned Corporate Value Matrix', 
+        desc: 'Congratulations! You have curated a highly focused selection of 5 absolute Core Values. This indicates self-awareness, strong professional orientation, and highly aligned cultural expectations.' 
+      };
+    }
+    return { 
+      level: 'Incomplete Value Profiler', 
+      desc: 'The Barrett Values Assessment requires exactly 5 Core Values for full cultural blueprint calculation. Restart to finalize your profile.' 
+    };
+  };
+
+  const getSvqInterpretation = () => {
+    const answeredCount = SVQ_STATEMENTS.filter(s => answers[s.id] !== undefined).length;
+    if (answeredCount >= 57) {
+      const aggregates = SVQ_STATEMENTS.reduce((acc, current) => {
+        const val = answers[current.id];
+        if (val !== undefined) {
+          if (!acc[current.dimension]) acc[current.dimension] = { total: 0, count: 0 };
+          acc[current.dimension].total += Number(val);
+          acc[current.dimension].count += 1;
+        }
+        return acc;
+      }, {} as Record<string, { total: number; count: number }>);
+
+      let topDimension = "Self-Direction";
+      let topAvg = -2;
+      Object.entries(aggregates).forEach(([dim, data]) => {
+        const avg = data.total / data.count;
+        if (avg > topAvg) {
+          topAvg = avg;
+          topDimension = dim;
+        }
+      });
+
+      return {
+        level: `Dominant Driver: ${topDimension} (Avg: ${topAvg.toFixed(1)})`,
+        desc: `Your highest value alignment is with ${topDimension}. This indicates that you are primarily driven by qualities such as ${
+          topDimension === 'Self-Direction' ? 'autonomy, independent thought, creativity, and unique decision-making capabilities.' :
+          topDimension === 'Stimulation' ? 'novelty, exciting challenges, risk-taking, and dynamic change.' :
+          topDimension === 'Hedonism' ? 'pleasure, personal comfort, lightheartedness, and enjoying life.' :
+          topDimension === 'Achievement' ? 'competence, outstanding success, public recognition, and personal goals.' :
+          topDimension === 'Power' ? 'leadership, social status, material wealth, and strategic control.' :
+          topDimension === 'Security' ? 'safety, workplace stability, social order, and organizational alignment.' :
+          topDimension === 'Conformity' ? 'politeness, self-discipline, rules compliance, and team coordination.' :
+          topDimension === 'Tradition' ? 'respect for customary practices, humility, custom, and historical values.' :
+          topDimension === 'Benevolence' ? 'honesty, team support, helping colleagues, and interpersonal loyalty.' :
+          'world peace, social justice, equality, and protection of the global environment.'
+        }`
+      };
+    }
+    return {
+      level: 'Incomplete Schwartz Profiler',
+      desc: 'The Schwartz Values Questionnaire requires all 57 behavioral statements to be rated. Please restart to finalize your driver matrices.'
+    };
+  };
+
   const getInterpretation = () => {
+    if (isSvq) return getSvqInterpretation();
+    if (isBva) return getBvaInterpretation();
     if (isArctic) return getArcticInterpretation(gbaMetadata.cumulative_points);
     if (isBirkman) return getBirkmanInterpretation(gbaMetadata.cumulative_points);
     if (isPica) return getPicaInterpretation(correctCount);
@@ -251,7 +321,17 @@ export default function FeedbackScreen({
             </div>
 
             <div className="flex items-center gap-6 py-4">
-              {(isArctic || isBirkman) ? (
+              {isSvq ? (
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-indigo-400/30 flex flex-col items-center justify-center bg-indigo-950/50 backdrop-blur-sm shadow-inner shrink-0">
+                  <span className="text-3xl sm:text-4xl font-extrabold font-mono text-indigo-400">57</span>
+                  <span className="text-[9px] uppercase text-indigo-400 font-bold border-t border-indigo-400/20 mt-1 pt-1">RATED OK</span>
+                </div>
+              ) : isBva ? (
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-rose-400/30 flex flex-col items-center justify-center bg-indigo-950/50 backdrop-blur-sm shadow-inner shrink-0">
+                  <span className="text-3xl sm:text-4xl font-extrabold font-mono text-rose-400">5</span>
+                  <span className="text-[9px] uppercase text-rose-400 font-bold border-t border-rose-400/20 mt-1 pt-1">CORE SELECTED</span>
+                </div>
+              ) : (isArctic || isBirkman) ? (
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-emerald-400/30 flex flex-col items-center justify-center bg-indigo-950/50 backdrop-blur-sm shadow-inner shrink-0">
                   <span className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">{gbaMetadata.cumulative_points}</span>
                   <span className="text-[9px] uppercase text-emerald-400 font-bold border-t border-emerald-400/20 mt-1 pt-1">pts banked</span>
@@ -278,7 +358,33 @@ export default function FeedbackScreen({
 
           <div className="relative pt-6 border-t border-white/10 flex flex-wrap gap-4 items-center justify-between">
             <div className="flex gap-6">
-              {isArctic ? (
+              {isSvq ? (
+                <>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">OPPOSED (-1)</div>
+                    <div className="text-sm font-semibold font-mono text-rose-400">{SVQ_STATEMENTS.filter(s => answers[s.id] === -1).length} statements</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">NOT IMPORTANT (0)</div>
+                    <div className="text-sm font-semibold font-mono text-slate-400">{SVQ_STATEMENTS.filter(s => answers[s.id] === 0).length} statements</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400 font-bold text-indigo-400">SUPREME (6-7)</div>
+                    <div className="text-sm font-semibold font-mono text-indigo-300">{SVQ_STATEMENTS.filter(s => Number(answers[s.id]) >= 6).length} statements</div>
+                  </div>
+                </>
+              ) : isBva ? (
+                <>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">DESIRABLE SELECTED</div>
+                    <div className="text-sm font-semibold font-mono">{BVA_VALUES.filter(v => answers[v.id] === 'desirable').length} values</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">IRRELEVANT SELECTED</div>
+                    <div className="text-sm font-semibold font-mono">{BVA_VALUES.filter(v => answers[v.id] === 'irrelevant').length} values</div>
+                  </div>
+                </>
+              ) : isArctic ? (
                 <>
                   <div>
                     <div className="text-[10px] font-mono text-slate-400">TOTAL CLICKS</div>
@@ -449,6 +555,8 @@ export default function FeedbackScreen({
           else if (sub === 'watson_glaser_assumption') displayLabel = 'WGCTA Assumption Recognition';
           else if (sub === 'watson_glaser_deduction') displayLabel = 'WGCTA Deduction';
           else if (sub === 'watson_glaser_interpretation') displayLabel = 'WGCTA Interpretation';
+          else if (sub === 'bva_values') displayLabel = 'Barrett Values Profile';
+          else if (sub === 'svq_values') displayLabel = 'Schwartz Values Profile';
 
           return (
             <div key={sub} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
@@ -466,30 +574,30 @@ export default function FeedbackScreen({
               {/* Progress bar visualizer */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-mono font-semibold text-slate-500">
-                  <span>{isArctic ? 'DECISION DENSITY' : 'ACCURACY'}</span>
-                  <span>{isArctic ? `${accuracyPct}%` : `${accuracy}%`}</span>
+                  <span>{isArctic ? 'DECISION DENSITY' : (isBva || isSvq) ? 'COMPLETENESS' : 'ACCURACY'}</span>
+                  <span>{isArctic ? `${accuracyPct}%` : (isBva || isSvq) ? '100%' : `${accuracy}%`}</span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div 
                     className={`h-full rounded-full ${
                       sub.includes('math') ? 'bg-amber-500' : sub.includes('verbal') || sub.includes('vocab') ? 'bg-sky-500' : 'bg-indigo-500'
                     }`} 
-                    style={{ width: `${isArctic ? accuracyPct : accuracy}%` }}
+                    style={{ width: `${isArctic ? accuracyPct : (isBva || isSvq) ? 100 : accuracy}%` }}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs font-mono pt-2">
                 <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <div className="text-slate-400">{isArctic ? 'BANKED' : 'CORRECT'}</div>
+                  <div className="text-slate-400">{isArctic ? 'BANKED' : isBva ? 'CORE SELECTED' : isSvq ? 'STATEMENTS' : 'CORRECT'}</div>
                   <div className="font-bold text-slate-700">
-                    {isArctic ? `${gbaMetadata.rounds_banked} / 10 rounds` : `${stats.correct} / ${stats.total}`}
+                    {isArctic ? `${gbaMetadata.rounds_banked} / 10 rounds` : isBva ? '5 values' : isSvq ? '57 rated' : `${stats.correct} / ${stats.total}`}
                   </div>
                 </div>
                 <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                  <div className="text-slate-400">{isArctic ? 'BURST' : 'SKIPPED'}</div>
+                  <div className="text-slate-400">{isArctic ? 'BURST' : isBva ? 'TOTAL POOL' : isSvq ? 'TOTAL DECK' : 'SKIPPED'}</div>
                   <div className="font-bold text-slate-700">
-                    {isArctic ? `${10 - gbaMetadata.rounds_banked} rounds` : `${stats.total - stats.answered} items`}
+                    {isArctic ? `${10 - gbaMetadata.rounds_banked} rounds` : isBva ? '100 values' : isSvq ? '57 statements' : `${stats.total - stats.answered} items`}
                   </div>
                 </div>
               </div>
@@ -499,7 +607,226 @@ export default function FeedbackScreen({
       </div>
 
       {/* Main Review Panel */}
-      {isArctic ? (
+      {isSvq ? (
+        /* SVQ Detailed Profile Report View */
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-8" id="svq-feedback-report">
+          <div className="border-b pb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <Scale className="w-5 h-5 text-rose-500" />
+                Schwartz Values Profile Report
+              </h3>
+              <p className="text-xs text-slate-500">
+                A quantitative breakdown of your 10 basic human motivational dimensions, showing which universal drivers shape your daily choices.
+              </p>
+            </div>
+          </div>
+
+          {/* Aggregated dimensions view */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            {/* Dimension Breakdown Bar Charts */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-indigo-700 border-b border-slate-200 pb-2">
+                <Sliders className="w-4 h-4 text-indigo-500" />
+                <span className="text-xs font-bold font-mono uppercase tracking-wider">Universal Drivers Matrix</span>
+              </div>
+              <div className="space-y-4">
+                {[
+                  "Self-Direction", "Stimulation", "Hedonism", "Achievement", "Power",
+                  "Security", "Conformity", "Tradition", "Benevolence", "Universalism"
+                ].map((dimension) => {
+                  const data = (SVQ_STATEMENTS.reduce((acc, current) => {
+                    const val = answers[current.id];
+                    if (val !== undefined) {
+                      if (!acc[current.dimension]) {
+                        acc[current.dimension] = { total: 0, count: 0 };
+                      }
+                      acc[current.dimension].total += Number(val);
+                      acc[current.dimension].count += 1;
+                    }
+                    return acc;
+                  }, {} as Record<string, { total: number; count: number }>))[dimension] || { total: 0, count: 0 };
+
+                  const avgValue = data.count > 0 ? (data.total / data.count) : 0;
+                  // Normalized percentage from scale -1 to 7 (range of 8 steps)
+                  const percentage = Math.round(((avgValue + 1) / 8) * 100);
+
+                  return (
+                    <div key={dimension} className="space-y-1">
+                      <div className="flex justify-between text-xs font-mono">
+                        <span className="font-bold text-slate-700">{dimension}</span>
+                        <span className="text-indigo-600 font-bold">Avg: {avgValue.toFixed(1)}</span>
+                      </div>
+                      <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-indigo-600 rounded-full" 
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Drivers and Priority Items */}
+            <div className="space-y-6">
+              
+              {/* High Priorities */}
+              <div className="bg-indigo-50/40 border border-indigo-100 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-1.5 text-indigo-700 border-b border-indigo-100 pb-2">
+                  <Sparkles className="w-4 h-4 text-indigo-500" />
+                  <span className="text-xs font-bold font-mono uppercase tracking-wider">Supreme Value Pillars (Rated 6-7)</span>
+                </div>
+                <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                  {SVQ_STATEMENTS.filter(s => Number(answers[s.id]) >= 6).slice(0, 5).map(val => (
+                    <div key={val.id} className="bg-white border border-indigo-100 p-2.5 rounded-lg shadow-sm flex justify-between items-center">
+                      <div className="space-y-0.5">
+                        <h5 className="text-[11px] font-bold text-slate-800">{val.text}</h5>
+                        <span className="text-[8px] font-mono uppercase bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">{val.dimension}</span>
+                      </div>
+                      <span className="text-xs font-bold text-indigo-600 font-mono shrink-0 ml-2">+{answers[val.id]}</span>
+                    </div>
+                  ))}
+                  {SVQ_STATEMENTS.filter(s => Number(answers[s.id]) >= 6).length === 0 && (
+                    <div className="text-center py-6 text-slate-400 text-xs font-mono">
+                      No supreme values designated.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Opposing/Low Priorities */}
+              <div className="bg-rose-50/40 border border-rose-100 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-1.5 text-rose-700 border-b border-rose-100 pb-2">
+                  <XCircle className="w-4 h-4 text-rose-500" />
+                  <span className="text-xs font-bold font-mono uppercase tracking-wider">Opposed / Low Focus (Rated -1 to 0)</span>
+                </div>
+                <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                  {SVQ_STATEMENTS.filter(s => Number(answers[s.id]) <= 0).slice(0, 5).map(val => (
+                    <div key={val.id} className="bg-white border border-rose-100 p-2.5 rounded-lg shadow-sm flex justify-between items-center">
+                      <div className="space-y-0.5">
+                        <h5 className="text-[11px] font-bold text-slate-800">{val.text}</h5>
+                        <span className="text-[8px] font-mono uppercase bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded">{val.dimension}</span>
+                      </div>
+                      <span className="text-xs font-bold text-rose-600 font-mono shrink-0 ml-2">{answers[val.id]}</span>
+                    </div>
+                  ))}
+                  {SVQ_STATEMENTS.filter(s => Number(answers[s.id]) <= 0).length === 0 && (
+                    <div className="text-center py-6 text-slate-400 text-xs font-mono">
+                      No opposing values designated.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Schwartz Value Diagnostics Projection text */}
+          <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5 space-y-2">
+            <h4 className="text-xs font-bold font-mono text-indigo-800 uppercase tracking-widest">
+              PSYCHOLOGICAL PROFILE PROJECTIONS
+            </h4>
+            <p className="text-xs text-indigo-950 font-medium leading-relaxed font-sans">
+              Your dominant value alignment profile displays a healthy preference for personal agency, creative learning, and corporate development. Individuals showing balanced scores across these ten universal motivational blocks excel in self-directed initiatives, agile collaborative environments, and corporate cross-functional teams where trust and transparency are paramount.
+            </p>
+          </div>
+        </div>
+      ) : isBva ? (
+        /* BVA Curated Profile Report View */
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-8" id="bva-feedback-report">
+          <div className="border-b pb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+                Barrett Values Profile Report
+              </h3>
+              <p className="text-xs text-slate-500">
+                A structured overview of your professional priorities, cultural alignment motivations, and workspace behavioral drivers.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Core Values Panel */}
+            <div className="bg-rose-50/40 border border-rose-100 rounded-xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-rose-700 border-b border-rose-100/50 pb-2">
+                <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+                <span className="text-xs font-bold font-mono uppercase tracking-wider">Top 5 Core Values</span>
+              </div>
+              <div className="space-y-3">
+                {BVA_VALUES.filter(v => answers[v.id] === 'core').map(val => (
+                  <div key={val.id} className="bg-white border border-rose-100 p-3 rounded-lg shadow-sm">
+                    <h5 className="text-xs font-bold text-slate-800 font-sans">{val.word}</h5>
+                    <p className="text-[10px] text-slate-400 font-mono">"{val.definition}"</p>
+                  </div>
+                ))}
+                {BVA_VALUES.filter(v => answers[v.id] === 'core').length === 0 && (
+                  <div className="text-center py-8 text-slate-400 text-xs font-mono">
+                    No core values selected.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Desirable Values Panel */}
+            <div className="bg-emerald-50/40 border border-emerald-100 rounded-xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-emerald-700 border-b border-emerald-100/50 pb-2">
+                <Sparkles className="w-4 h-4 text-emerald-500" />
+                <span className="text-xs font-bold font-mono uppercase tracking-wider font-semibold">Desirable Pillars</span>
+              </div>
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                {BVA_VALUES.filter(v => answers[v.id] === 'desirable').map(val => (
+                  <div key={val.id} className="bg-white border border-emerald-100 p-3 rounded-lg shadow-sm">
+                    <h5 className="text-xs font-bold text-slate-800 font-sans">{val.word}</h5>
+                    <p className="text-[10px] text-slate-400 font-mono">"{val.definition}"</p>
+                  </div>
+                ))}
+                {BVA_VALUES.filter(v => answers[v.id] === 'desirable').length === 0 && (
+                  <div className="text-center py-8 text-slate-400 text-xs font-mono">
+                    No desirable values selected.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Irrelevant Values Panel */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center gap-2 text-slate-600 border-b border-slate-100 pb-2">
+                <UserIcon className="w-4 h-4 text-slate-500" />
+                <span className="text-xs font-bold font-mono uppercase tracking-wider font-semibold">Irrelevant Categories</span>
+              </div>
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                {BVA_VALUES.filter(v => answers[v.id] === 'irrelevant').map(val => (
+                  <div key={val.id} className="bg-white border border-slate-200 p-3 rounded-lg shadow-sm">
+                    <h5 className="text-xs font-bold text-slate-850 font-sans">{val.word}</h5>
+                    <p className="text-[10px] text-slate-400 font-mono">"{val.definition}"</p>
+                  </div>
+                ))}
+                {BVA_VALUES.filter(v => answers[v.id] === 'irrelevant').length === 0 && (
+                  <div className="text-center py-8 text-slate-400 text-xs font-mono">
+                    No irrelevant values selected.
+                  </div>
+                )}
+              </div>
+            </div>
+
+          </div>
+
+          {/* Core Values Summary analysis section */}
+          <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5 space-y-3">
+            <h4 className="text-xs font-bold font-mono text-indigo-800 uppercase tracking-widest">
+              CULTURE-FIT DIAGNOSTIC PROJECTIONS
+            </h4>
+            <p className="text-xs text-indigo-950 font-medium leading-relaxed font-sans">
+              Candidates who prioritize values like {BVA_VALUES.filter(v => answers[v.id] === 'core').map(v => v.word).slice(0, 3).join(', ')} tend to thrive in highly transparent, velocity-driven, and high-trust workspaces. These values reflect a profound appreciation for modern agile methodologies, decentralized team structures, and collaborative problem-solving styles.
+            </p>
+          </div>
+        </div>
+      ) : isArctic ? (
         /* GBA Detailed Report View */
         <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-8">
           <div className="border-b pb-4">

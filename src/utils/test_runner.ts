@@ -2,6 +2,11 @@ import { SHL_QUESTIONS_TREE } from '../data/shl_questions';
 import { TALENT_Q_QUESTIONS_TREE } from '../data/talent_q_questions';
 import { DAT_QUESTIONS } from '../data/dat_questions';
 import { BIRKMAN_QUESTIONS, BIRKMAN_ROUNDS } from '../data/birkman_questions';
+import { SJT_QUESTIONS } from '../data/sjt_questions';
+import { BVA_VALUES } from '../data/bva_values';
+import { BVA_QUESTIONS } from '../data/bva_questions';
+import { SVQ_STATEMENTS } from '../data/svq_statements';
+import { SVQ_QUESTIONS } from '../data/svq_questions';
 
 let passes = 0;
 let fails = 0;
@@ -137,6 +142,86 @@ try {
   assert(firstRound.targetMetric === 'conversion', 'First Birkman round has conversion as target metric anomaly.');
 } catch (e: any) {
   console.error('Unit 4 Exception:', e);
+  fails++;
+}
+
+// ==========================================================
+// TEST UNIT 5: CUSTOM SJT ASSESSMENTS (ATTITUDES / BEHAVE)
+// ==========================================================
+console.log('\nUnit 5: Custom SJT (Attitudes / Behave) Dataset & Schema...');
+try {
+  assert(SJT_QUESTIONS.length === 6, 'SJT questions pool contains exactly 6 comprehensive scenario questions.');
+
+  // Validate the structure of each SJT question
+  const allSjtValid = SJT_QUESTIONS.every((q) => {
+    const hasCorrectFields = (
+      q.id >= 1201 &&
+      !!q.prompt &&
+      (q.subDomain === 'sjt_disputes' || q.subDomain === 'sjt_budget' || q.subDomain === 'sjt_ethics') &&
+      !!q.options.A &&
+      !!q.options.B &&
+      !!q.options.C &&
+      !!q.options.D &&
+      ['A', 'B', 'C', 'D'].includes(q.correctAnswer) &&
+      !!q.explanation &&
+      Array.isArray(q.sjtThread) &&
+      q.sjtThread.length > 0
+    );
+    return hasCorrectFields;
+  });
+  assert(allSjtValid, 'All Custom SJT questions follow the correct Question schema, sub-domains, and contain a populated Slack mock message thread.');
+
+  // Verify unique subDomains are represented
+  const subDomainsSeen = new Set(SJT_QUESTIONS.map(q => q.subDomain));
+  assert(subDomainsSeen.has('sjt_disputes'), 'SJT dataset contains team dispute scenarios.');
+  assert(subDomainsSeen.has('sjt_budget'), 'SJT dataset contains operational budget scenarios.');
+  assert(subDomainsSeen.has('sjt_ethics'), 'SJT dataset contains ethical compliance scenarios.');
+
+} catch (e: any) {
+  console.error('Unit 5 Exception:', e);
+  fails++;
+}
+
+// ==========================================================
+// TEST UNIT 6: BARRETT VALUES ASSESSMENT (BVA) DATASET
+// ==========================================================
+console.log('\nUnit 6: Barrett Values Assessment (BVA) Dataset & Schema...');
+try {
+  assert(BVA_VALUES.length === 100, 'BVA values dictionary contains exactly 100 standalone professional value words.');
+
+  // Check word definition length formatting constraints
+  const allDefinitionsValidLength = BVA_VALUES.every((val) => {
+    // Explanation definition tag in metadata structure should be a short, 4-word explanatory tag
+    const wordCount = val.definition.trim().split(/\s+/).length;
+    return wordCount === 4;
+  });
+  assert(allDefinitionsValidLength, 'Every word includes a short, exact 4-word explanatory definition tag in the metadata structure.');
+
+  assert(BVA_QUESTIONS.length === 1, 'BVA interactive test pool contains exactly 1 question node.');
+  assert(BVA_QUESTIONS[0].subDomain === 'bva_values', 'BVA question matches the "bva_values" subdomain.');
+
+} catch (e: any) {
+  console.error('Unit 6 Exception:', e);
+  fails++;
+}
+
+// ==========================================================
+// TEST UNIT 7: SCHWARTZ VALUES QUESTIONNAIRE (SVQ) DATASET
+// ==========================================================
+console.log('\nUnit 7: Schwartz Values Assessment (SVQ) Dataset & Schema...');
+try {
+  assert(SVQ_STATEMENTS.length === 57, 'SVQ statements pool contains exactly 57 distinct self-direction and human values statements.');
+
+  const allHaveValidDimensions = SVQ_STATEMENTS.every((stmt) => {
+    return typeof stmt.dimension === 'string' && stmt.dimensionIndex >= 1 && stmt.dimensionIndex <= 10;
+  });
+  assert(allHaveValidDimensions, 'Every statement is correctly mapped to a specific motivational dimension index from 1 to 10.');
+
+  assert(SVQ_QUESTIONS.length === 1, 'SVQ interactive test pool contains exactly 1 question node.');
+  assert(SVQ_QUESTIONS[0].subDomain === 'svq_values', 'SVQ question matches the "svq_values" subdomain.');
+
+} catch (e: any) {
+  console.error('Unit 7 Exception:', e);
   fails++;
 }
 

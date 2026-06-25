@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Brain, Star, Clock, AlertCircle, Sparkles, Binary, FileText, ArrowRight, Activity, Cpu, TrendingUp, Database } from 'lucide-react';
+import { Brain, Star, Clock, AlertCircle, Sparkles, Binary, FileText, ArrowRight, Activity, Cpu, TrendingUp, Database, MessageSquare, Heart, Sliders } from 'lucide-react';
 import { TestId } from '../types';
 
 interface TestSelectorHeroProps {
@@ -814,6 +814,199 @@ export default function TestSelectorHero({ onSelectTest }: TestSelectorHeroProps
             className="w-full py-4 px-6 bg-emerald-600 text-white rounded-xl font-bold font-mono text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-emerald-700 hover:shadow-lg transition-all group cursor-pointer"
           >
             <span>LAUNCH BIRKMAN COGNITIVE</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </button>
+        </motion.div>
+
+        {/* CUSTOM SJT CARD */}
+        <motion.div
+          whileHover={{ y: -6, boxShadow: '0 12px 24px -10px rgba(0,0,0,0.08)' }}
+          className="bg-white border-2 border-indigo-200 rounded-2xl p-6 md:p-8 flex flex-col justify-between space-y-8 relative overflow-hidden group transition-all"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-bl-full -mr-8 -mt-8 -z-10 group-hover:bg-indigo-50/50 transition-colors" />
+          
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-indigo-600 rounded-xl text-white shadow-md">
+                <MessageSquare className="w-6 h-6 text-indigo-100" />
+              </div>
+              <span className="text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-md uppercase">
+                Profile 13 / SJTs
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold text-slate-800 tracking-tight font-sans">
+                Custom SJTs (Attitudes / Behave)
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Analyze inter-personal team disputes, operational budget shortages, and ethical compliance issues. Rendered as an enterprise chat stream with actionable response options.
+              </p>
+            </div>
+
+            {/* Test facts */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-indigo-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">TIME LIMIT</div>
+                  <div className="font-bold text-slate-700 font-mono">7.5 Minutes</div>
+                </div>
+              </div>
+              
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <FileText className="w-4 h-4 text-indigo-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">TOTAL POOL</div>
+                  <div className="font-bold text-slate-700 font-mono">6 Questions</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Subdomain details */}
+            <div className="space-y-2 pt-2">
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">Included Sub-domains</span>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-200/50 rounded-lg">Inter-personal Disputes</span>
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200/50 rounded-lg">Operational Budgets</span>
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/50 rounded-lg">Ethical Compliance</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => onSelectTest('sjt')}
+            className="w-full py-4 px-6 bg-indigo-600 text-white rounded-xl font-bold font-mono text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-indigo-700 hover:shadow-lg transition-all group cursor-pointer"
+          >
+            <span>LAUNCH CUSTOM SJT</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </button>
+        </motion.div>
+
+        {/* BARRETT VALUES (BVA) CARD */}
+        <motion.div
+          whileHover={{ y: -6, boxShadow: '0 12px 24px -10px rgba(0,0,0,0.08)' }}
+          className="bg-white border-2 border-slate-200/90 rounded-2xl p-6 md:p-8 flex flex-col justify-between space-y-8 relative overflow-hidden group transition-all"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-bl-full -mr-8 -mt-8 -z-10 group-hover:bg-indigo-50/50 transition-colors" />
+          
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-rose-600 rounded-xl text-white shadow-md">
+                <Heart className="w-6 h-6 text-rose-100 fill-rose-100" />
+              </div>
+              <span className="text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-md uppercase">
+                Profile 14 / BVA
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold text-slate-800 tracking-tight font-sans">
+                Barrett Values (BVA)
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Personal attitudes and workplace behaviors alignment. Select and refine your top 5 professional pillars from a curated 100-value dictionary inside a validated Kanban sorting sandbox.
+              </p>
+            </div>
+
+            {/* Test facts */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-rose-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">TIME LIMIT</div>
+                  <div className="font-bold text-slate-700 font-mono">10.0 Minutes</div>
+                </div>
+              </div>
+              
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <FileText className="w-4 h-4 text-rose-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">DICTIONARY</div>
+                  <div className="font-bold text-slate-700 font-mono">100 Core Words</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Subdomain details */}
+            <div className="space-y-2 pt-2">
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">Included Sub-domains</span>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-rose-50 text-rose-850 border border-rose-200/50 rounded-lg">Core Workspace Priorities</span>
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-slate-50 text-slate-800 border border-slate-200/50 rounded-lg">Kanban Track Sorting</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => onSelectTest('bva')}
+            className="w-full py-4 px-6 bg-rose-600 text-white rounded-xl font-bold font-mono text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-rose-700 hover:shadow-lg transition-all group cursor-pointer"
+          >
+            <span>LAUNCH BARRETT BVA</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </button>
+        </motion.div>
+
+        {/* SCHWARTZ VALUES (SVQ) CARD */}
+        <motion.div
+          whileHover={{ y: -6, boxShadow: '0 12px 24px -10px rgba(0,0,0,0.08)' }}
+          className="bg-white border-2 border-slate-200/90 rounded-2xl p-6 md:p-8 flex flex-col justify-between space-y-8 relative overflow-hidden group transition-all"
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-bl-full -mr-8 -mt-8 -z-10 group-hover:bg-rose-50/50 transition-colors" />
+          
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-rose-600 rounded-xl text-white shadow-md">
+                <Sliders className="w-6 h-6 text-rose-100" />
+              </div>
+              <span className="text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-md uppercase">
+                Profile 15 / SVQ
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold text-slate-800 tracking-tight font-sans">
+                Schwartz Values (SVQ)
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Universal behavioral motivators and core priorities alignment. Rate 57 distinct self-direction statements across a fine-grained, non-linear 9-point scale.
+              </p>
+            </div>
+
+            {/* Test facts */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-rose-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">TIME LIMIT</div>
+                  <div className="font-bold text-slate-700 font-mono">10.0 Minutes</div>
+                </div>
+              </div>
+              
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center gap-2.5">
+                <FileText className="w-4 h-4 text-rose-500 shrink-0" />
+                <div className="text-xs">
+                  <div className="text-slate-400 font-bold font-mono text-[9px] uppercase">STATEMENTS</div>
+                  <div className="font-bold text-slate-700 font-mono">57 Motivators</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Subdomain details */}
+            <div className="space-y-2 pt-2">
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest">Included Sub-domains</span>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-rose-50 text-rose-850 border border-rose-200/50 rounded-lg">Linear Scaler (9-Steps)</span>
+                <span className="text-[11px] font-medium font-sans px-2.5 py-1 bg-slate-50 text-slate-800 border border-slate-200/50 rounded-lg">Universal Drivers Matrix</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => onSelectTest('svq')}
+            className="w-full py-4 px-6 bg-rose-600 text-white rounded-xl font-bold font-mono text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-rose-700 hover:shadow-lg transition-all group cursor-pointer"
+          >
+            <span>LAUNCH SCHWARTZ SVQ</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </button>
         </motion.div>

@@ -27,9 +27,22 @@ export type SubDomain =
   | 'watson_glaser_assumption'
   | 'watson_glaser_deduction'
   | 'watson_glaser_interpretation'
-  | 'birkman_anomaly';
+  | 'birkman_anomaly'
+  | 'sjt_disputes'
+  | 'sjt_budget'
+      | 'sjt_ethics'
+      | 'bva_values'
+      | 'svq_values';
+    
+    export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q' | 'watson_glaser' | 'birkman' | 'sjt' | 'bva' | 'svq';
 
-export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q' | 'watson_glaser' | 'birkman';
+export interface SjtMessage {
+  sender: string;
+  avatarColor: string; // Tailwind color class like bg-indigo-500
+  role: string;
+  text: string;
+  timestamp: string;
+}
 
 export interface RavenGraphic {
   shape: 'circle' | 'square' | 'triangle' | 'diamond' | 'cross' | 'plus' | 'dots' | 'grid' | 'arc' | 'star' | 'bar_h' | 'bar_v' | 'empty' | 'missing' | 'hexagon' | 'pentagon' | 'ring' | 'dot_in_circle' | 'nested_squares';
@@ -125,9 +138,10 @@ export interface Question {
     rows: Record<string, string | number>[];
     difficulty: 'low' | 'mid' | 'high';
   };
+  sjtThread?: SjtMessage[];
 }
 
-export type UserAnswers = Record<number, 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | null>;
+export type UserAnswers = Record<string | number, any>;
 export type QuestionFlags = Record<number, boolean>;
 export type QuestionVisited = Record<number, boolean>;
 

@@ -45,6 +45,7 @@ export default function FeedbackScreen({
   const isArctic = questions.some(q => q.subDomain === 'arctic_shores');
   const isShl = questions.some(q => q.subDomain.startsWith('shl_'));
   const isSaville = questions.some(q => q.subDomain.startsWith('saville_'));
+  const isWatsonGlaser = questions.some(q => q.subDomain.startsWith('watson_glaser_'));
 
   let testName = "Wonderlic (WPT-R)";
   if (isPica) {
@@ -61,6 +62,8 @@ export default function FeedbackScreen({
     testName = "SHL Verify G+ Suite";
   } else if (isSaville) {
     testName = "Saville Swift Series";
+  } else if (isWatsonGlaser) {
+    testName = "Watson-Glaser (WGCTA) Critical Thinking";
   }
 
   // Parse GBA analytics from telemetry if available
@@ -92,32 +95,14 @@ export default function FeedbackScreen({
   const accuracyPct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
   const overallPct = Math.round((correctCount / questions.length) * 100);
 
-  // 2. Sub-domain breakdown
-  const subDomainStats: Record<SubDomain, { correct: number; total: number; answered: number }> = {
-    math: { correct: 0, total: 0, answered: 0 },
-    vocabulary: { correct: 0, total: 0, answered: 0 },
-    logic: { correct: 0, total: 0, answered: 0 },
-    math_logic_ccat: { correct: 0, total: 0, answered: 0 },
-    verbal_ccat: { correct: 0, total: 0, answered: 0 },
-    spatial_ccat: { correct: 0, total: 0, answered: 0 },
-    abstract_ravens: { correct: 0, total: 0, answered: 0 },
-    cfit_series: { correct: 0, total: 0, answered: 0 },
-    cfit_classification: { correct: 0, total: 0, answered: 0 },
-    cfit_matrix: { correct: 0, total: 0, answered: 0 },
-    cfit_topological: { correct: 0, total: 0, answered: 0 },
-    pica_abstract: { correct: 0, total: 0, answered: 0 },
-    pica_verbal: { correct: 0, total: 0, answered: 0 },
-    pica_math: { correct: 0, total: 0, answered: 0 },
-    arctic_shores: { correct: 0, total: 0, answered: 0 },
-    shl_verbal: { correct: 0, total: 0, answered: 0 },
-    shl_numerical: { correct: 0, total: 0, answered: 0 },
-    shl_inductive: { correct: 0, total: 0, answered: 0 },
-    saville_verbal: { correct: 0, total: 0, answered: 0 },
-    saville_numerical: { correct: 0, total: 0, answered: 0 }
-  };
+  // 2. Sub-domain breakdown (initialized dynamically)
+  const subDomainStats: Record<string, { correct: number; total: number; answered: number }> = {};
 
   questions.forEach((q) => {
     const sub = q.subDomain;
+    if (!subDomainStats[sub]) {
+      subDomainStats[sub] = { correct: 0, total: 0, answered: 0 };
+    }
     subDomainStats[sub].total++;
     const ans = answers[q.id];
     if (ans !== null) {
@@ -190,6 +175,13 @@ export default function FeedbackScreen({
     return { level: 'Developing Aptitude', desc: 'Shows steady informational processing. Can benefit from focused training in reading efficiency and numerical speed.' };
   };
 
+  const getWatsonGlaserInterpretation = (score: number) => {
+    if (score >= 9) return { level: 'Exceptional (95th+ Percentile)', desc: 'Demonstrates outstanding analytical thinking, impeccable recognition of hidden assumptions, flawless logical deductions, and extremely sound factual interpretations.' };
+    if (score >= 7) return { level: 'Superior Critical Thinker (75th-94th Percentile)', desc: 'Highly capable of analytical thinking, separating facts from speculation, and determining logical necessity in complex scenarios.' };
+    if (score >= 5) return { level: 'Competent Analytical Mind (40th-74th Percentile)', desc: 'Solid analytical skills. Displays reliable ability to evaluate arguments and verify assumptions objectively.' };
+    return { level: 'Developing Analytical Skills', desc: 'Can benefit from systematic training in propositional deductive logic and recognizing biases in corporate assumptions.' };
+  };
+
   const getInterpretation = () => {
     if (isArctic) return getArcticInterpretation(gbaMetadata.cumulative_points);
     if (isPica) return getPicaInterpretation(correctCount);
@@ -198,6 +190,7 @@ export default function FeedbackScreen({
     if (isCcat) return getCcatInterpretation(correctCount);
     if (isShl) return getShlInterpretation(correctCount);
     if (isSaville) return getSavilleInterpretation(correctCount);
+    if (isWatsonGlaser) return getWatsonGlaserInterpretation(correctCount);
     return getWonderlicInterpretation(correctCount);
   };
 
@@ -208,14 +201,7 @@ export default function FeedbackScreen({
 
   // Active subdomains listing based on test
   const getActiveSubdomains = (): SubDomain[] => {
-    if (isArctic) return ['arctic_shores'];
-    if (isPica) return ['pica_abstract', 'pica_verbal', 'pica_math'];
-    if (isCfit) return ['cfit_series', 'cfit_classification', 'cfit_matrix', 'cfit_topological'];
-    if (isRavens) return ['abstract_ravens'];
-    if (isCcat) return ['math_logic_ccat', 'verbal_ccat', 'spatial_ccat'];
-    if (isShl) return ['shl_verbal', 'shl_numerical', 'shl_inductive'];
-    if (isSaville) return ['saville_verbal', 'saville_numerical'];
-    return ['math', 'vocabulary', 'logic'];
+    return Array.from(new Set(questions.map(q => q.subDomain))) as SubDomain[];
   };
 
   const activeSubDomains = getActiveSubdomains();
@@ -430,6 +416,10 @@ export default function FeedbackScreen({
           else if (sub === 'shl_inductive') displayLabel = 'SHL Inductive Flowcharts';
           else if (sub === 'saville_verbal') displayLabel = 'Saville Swift Verbal';
           else if (sub === 'saville_numerical') displayLabel = 'Saville Swift Numerical';
+          else if (sub === 'watson_glaser_inference') displayLabel = 'WGCTA Inference';
+          else if (sub === 'watson_glaser_assumption') displayLabel = 'WGCTA Assumption Recognition';
+          else if (sub === 'watson_glaser_deduction') displayLabel = 'WGCTA Deduction';
+          else if (sub === 'watson_glaser_interpretation') displayLabel = 'WGCTA Interpretation';
 
           return (
             <div key={sub} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">

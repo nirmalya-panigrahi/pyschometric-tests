@@ -22,9 +22,13 @@ export type SubDomain =
   | 'dat_mechanical'
   | 'dat_clerical'
   | 'dat_spatial'
-  | 'talent_q_numerical';
+  | 'talent_q_numerical'
+  | 'watson_glaser_inference'
+  | 'watson_glaser_assumption'
+  | 'watson_glaser_deduction'
+  | 'watson_glaser_interpretation';
 
-export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q';
+export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q' | 'watson_glaser';
 
 export interface RavenGraphic {
   shape: 'circle' | 'square' | 'triangle' | 'diamond' | 'cross' | 'plus' | 'dots' | 'grid' | 'arc' | 'star' | 'bar_h' | 'bar_v' | 'empty' | 'missing' | 'hexagon' | 'pentagon' | 'ring' | 'dot_in_circle' | 'nested_squares';
@@ -42,8 +46,8 @@ export interface Question {
   options: {
     A: string;
     B: string;
-    C: string;
-    D: string;
+    C?: string;
+    D?: string;
     E?: string;
     F?: string;
   };

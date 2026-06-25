@@ -163,6 +163,26 @@ export default function WelcomeScreen({ onStart, totalQuestions, testId }: Welco
             'Grouped Sub-Questions: A single identical primary data artifact remains identical while 4 separate sub-questions query its individual variables.'
           ]
         };
+      case 'watson_glaser':
+        return {
+          title: 'Watson-Glaser (WGCTA) Critical Thinking',
+          subtitle: 'The gold-standard assessment of critical thinking and analytical reasoning. Measure ability to recognize assumptions, draw deductions, and evaluate interpretations.',
+          badge: 'ASSESSMENT: WGCTA',
+          icon: <Compass className="w-8 h-8 text-indigo-400" />,
+          timeText: '7.5 Minutes (450s)',
+          poolText: `${totalQuestions} Analytical Items`,
+          backtrackingText: 'Disabled (Strict Progress)',
+          pacingRate: '45 seconds',
+          domains: [
+            { label: 'INFERENCE', text: 'Judge whether inferences drawn from a financial or corporate premise are true, false, or probably true/false.', color: 'bg-teal-100 text-teal-750' },
+            { label: 'ASSUMPTIONS', text: 'Identify whether a statement is an assumption that was taken for granted in the given text passage.', color: 'bg-amber-100 text-amber-750' },
+            { label: 'DEDUCTION & INTERPRETATION', text: 'Evaluate whether a proposed conclusion must follow necessarily from the given passage without any bias.', color: 'bg-indigo-100 text-indigo-750' },
+          ],
+          extraConstraints: [
+            'Dual-State Toggle Switch: Displays layoutVariant="split_pane". Read the master legal text in the left pane, and assign the verification state using the dedicated "Assumption Made" toggle chips in the right pane.',
+            'Nested Evaluation State Tree: Visualizes all 5 associated sub-propositions in a nested hierarchy to track your passage-evaluation progress.'
+          ]
+        };
       case 'wonderlic':
       default:
         return {

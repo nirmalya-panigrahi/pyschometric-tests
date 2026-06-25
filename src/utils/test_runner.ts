@@ -32,7 +32,7 @@ try {
   assert(hasAllPositions, 'SHL Questions Tree has all 12 positions, each containing low, mid, and high variants.');
 
   // Test dynamic adaptive transition simulator for SHL
-  let currentDifficulty: 'low' | 'mid' | 'high' = 'mid';
+  let currentDifficulty = 'mid' as any;
   
   // Transition 1: Correct answer from mid -> high
   if (currentDifficulty === 'low') currentDifficulty = 'mid';

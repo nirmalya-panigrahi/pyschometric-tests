@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Sparkles } from 'lucide-react';
+import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Sparkles, Scale, Check, X } from 'lucide-react';
 import { Question, SubDomain } from '../types';
 import RavenGraphicRenderer from './RavenGraphicRenderer';
+import { WATSON_GLASER_QUESTIONS } from '../data/watson_glaser_questions';
 
 interface ActiveQuestionProps {
   question: Question;
@@ -285,6 +286,34 @@ export default function ActiveQuestion({
             Talent Q Numerical
           </span>
         );
+      case 'watson_glaser_inference':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-200 text-teal-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
+            <Layers className="w-3.5 h-3.5" />
+            WGCTA Inference
+          </span>
+        );
+      case 'watson_glaser_assumption':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
+            <Bookmark className="w-3.5 h-3.5" />
+            WGCTA Assumption
+          </span>
+        );
+      case 'watson_glaser_deduction':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
+            <ArrowUpDown className="w-3.5 h-3.5" />
+            WGCTA Deduction
+          </span>
+        );
+      case 'watson_glaser_interpretation':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-50 border border-sky-200 text-sky-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
+            <Book className="w-3.5 h-3.5" />
+            WGCTA Interpretation
+          </span>
+        );
     }
   };
 
@@ -334,6 +363,14 @@ export default function ActiveQuestion({
         return "Mentally fold the flat 2D pattern into a 3D structure. Avoid picking options with opposite faces visible.";
       case 'talent_q_numerical':
         return "Cross-reference nested headers, utilize interactive column sorting, and toggle filters to isolate key data values.";
+      case 'watson_glaser_inference':
+        return "Legal Inference. Determine if the premise supports the inference beyond reasonable doubt or as an assumption.";
+      case 'watson_glaser_assumption':
+        return "Recognition of Assumptions. Determine whether the statement is an assumption taken for granted in the passage.";
+      case 'watson_glaser_deduction':
+        return "Deductive Logic. Evaluate whether the proposed conclusion must follow necessarily from the given passage.";
+      case 'watson_glaser_interpretation':
+        return "Interpretation. Judge whether the proposed conclusion follows logically from the information given.";
     }
   };
 
@@ -645,6 +682,224 @@ export default function ActiveQuestion({
                 onClick={onSubmitAnswer}
                 disabled={!selectedOption}
                 className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-sm ${
+                  selectedOption
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer hover:shadow-md'
+                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                <span>Submit & Advance</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (question.subDomain.startsWith('watson_glaser_')) {
+    const currentPassageTitle = question.savilleArtifact?.title || '';
+    const passagePropositions = WATSON_GLASER_QUESTIONS.filter(
+      q => q.savilleArtifact?.title === currentPassageTitle
+    );
+
+    return (
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6" id="wgcta-workspace">
+        {/* Question Header Status */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="text-sm font-semibold text-indigo-600 font-mono">
+              ITEM {question.id.toString().padStart(2, '0')} / {totalQuestions}
+            </div>
+            {getSubDomainBadge(question.subDomain)}
+            <span className="text-[10px] font-mono px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md uppercase tracking-wider font-bold">
+              WGCTA ASSESS
+            </span>
+          </div>
+
+          <button
+            onClick={onToggleFlag}
+            className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border font-medium transition-all ${
+              isFlagged
+                ? 'bg-amber-100 border-amber-300 text-amber-800'
+                : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+            }`}
+            title="Flag this question to review later"
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-600' : ''}`} />
+            {isFlagged ? 'Flagged' : 'Flag for Review'}
+          </button>
+        </div>
+
+        {/* Split-pane workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2 items-stretch" id="wgcta-split-workspace">
+          {/* Left Viewport: Legal/Corporate/Financial Passage */}
+          <div className="lg:col-span-6 bg-slate-50 border border-slate-200 p-6 rounded-2xl flex flex-col justify-between space-y-4" id="wgcta-left-pane">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
+                <span className="p-1.5 bg-slate-800 rounded-lg text-white">
+                  <Scale className="w-4 h-4" />
+                </span>
+                <span className="text-xs font-black font-mono text-slate-500 uppercase tracking-widest">
+                  📜 LEGAL & FINANCIAL PREMISE
+                </span>
+              </div>
+              
+              <h4 className="text-base font-bold text-slate-800 font-sans tracking-tight">
+                {question.savilleArtifact?.title}
+              </h4>
+
+              <p className="text-sm text-slate-700 leading-relaxed font-serif italic bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative">
+                <span className="absolute -top-3 left-4 px-2 py-0.5 bg-slate-800 text-white rounded text-[9px] font-mono font-bold uppercase">
+                  MASTER REFERENCE
+                </span>
+                "{question.savilleArtifact?.content}"
+              </p>
+            </div>
+
+            <div className="pt-4 text-[11px] text-slate-450 font-mono flex items-center gap-1.5 bg-slate-100/50 p-2.5 rounded-lg border border-slate-200/50">
+              <span className="text-indigo-600 font-bold">INFO:</span> Read and evaluate the sub-propositions in the right pane based solely on this text.
+            </div>
+          </div>
+
+          {/* Right Viewport: Nested Evaluation State Tree & Binary Toggle Chips */}
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-6" id="wgcta-right-pane">
+            {/* Nested Evaluation State Tree */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">
+                  Nested Evaluation State Tree (5 propositions)
+                </span>
+                <span className="text-[10px] font-mono text-slate-500 font-medium">
+                  Section: {question.subDomain.split('_')[2]?.toUpperCase()}
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {passagePropositions.map((prop, idx) => {
+                  const isActive = prop.id === question.id;
+                  
+                  return (
+                    <div
+                      key={prop.id}
+                      className={`p-3 rounded-xl border-2 transition-all duration-200 flex items-start gap-3 relative overflow-hidden ${
+                        isActive
+                          ? 'border-indigo-600 bg-indigo-50/40 ring-1 ring-indigo-600/20 shadow-sm'
+                          : 'border-slate-100 bg-slate-50/50'
+                      }`}
+                    >
+                      {isActive && (
+                        <div className="absolute top-0 left-0 w-1 h-full bg-indigo-600" />
+                      )}
+                      
+                      <div className={`mt-0.5 px-2 py-0.5 rounded text-[9px] font-bold font-mono uppercase ${
+                        isActive
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-200 text-slate-600'
+                      }`}>
+                        P{idx + 1}
+                      </div>
+
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className={`text-[10px] font-bold uppercase tracking-wider font-mono ${
+                            isActive ? 'text-indigo-600' : 'text-slate-400'
+                          }`}>
+                            {prop.subDomain.split('_')[2]} Target
+                          </span>
+                          {isActive && (
+                            <span className="text-[9px] font-mono font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.25 rounded uppercase tracking-wide">
+                              Current Target
+                            </span>
+                          )}
+                        </div>
+                        <p className={`text-xs leading-relaxed font-medium ${
+                          isActive ? 'text-slate-800 font-semibold' : 'text-slate-500 line-clamp-2'
+                        }`}>
+                          {prop.prompt}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Persistent Dual-State Toggle Switch Component */}
+            <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 shadow-sm">
+              <div className="space-y-1 text-center sm:text-left">
+                <div className="text-[10px] font-black font-mono text-slate-450 uppercase tracking-widest">
+                  ⚡ SELECT EVALUATION STATE
+                </div>
+                <p className="text-xs text-slate-500 font-medium">
+                  Assign the verification state for the highlighted proposition:
+                </p>
+              </div>
+
+              {/* Toggle chips */}
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  id="btn-assumption-made"
+                  onClick={() => onSelectOption('A')}
+                  className={`py-3.5 px-4 rounded-xl border-2 font-mono font-bold text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                    selectedOption === 'A'
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800 shadow-md scale-[1.02] ring-2 ring-emerald-100'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-xs ${
+                    selectedOption === 'A' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-100 border-slate-200'
+                  }`}>
+                    {selectedOption === 'A' ? <Check className="w-3 h-3" /> : 'A'}
+                  </span>
+                  <span>Assumption Made</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-assumption-not-made"
+                  onClick={() => onSelectOption('B')}
+                  className={`py-3.5 px-4 rounded-xl border-2 font-mono font-bold text-sm tracking-wide transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                    selectedOption === 'B'
+                      ? 'border-rose-600 bg-rose-50 text-rose-800 shadow-md scale-[1.02] ring-2 ring-rose-100'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-xs ${
+                    selectedOption === 'B' ? 'bg-rose-600 text-white border-rose-700' : 'bg-slate-100 border-slate-200'
+                  }`}>
+                    {selectedOption === 'B' ? <X className="w-3 h-3" /> : 'B'}
+                  </span>
+                  <span>Assumption Not Made</span>
+                </button>
+              </div>
+
+              {/* Guideline bar */}
+              <div className="bg-white border border-slate-150 p-3 rounded-xl flex items-center gap-2">
+                <Flame className="w-3.5 h-3.5 text-indigo-500 animate-pulse flex-shrink-0" />
+                <span className="text-[11px] font-sans font-medium text-slate-500">
+                  <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
+                </span>
+              </div>
+            </div>
+
+            {/* Navigation and Submission Buttons */}
+            <div className="pt-4 border-t border-slate-150 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+              <button
+                onClick={onSkip}
+                className="px-4 py-2 bg-white border border-slate-200 text-slate-600 hover:text-slate-950 hover:bg-slate-50 rounded-xl text-xs font-medium font-mono transition-colors cursor-pointer"
+              >
+                Skip / Skip Proposition
+              </button>
+
+              <motion.button
+                id="btn-submit-answer"
+                whileHover={{ scale: selectedOption ? 1.02 : 1 }}
+                whileTap={{ scale: selectedOption ? 0.98 : 1 }}
+                onClick={onSubmitAnswer}
+                disabled={!selectedOption}
+                className={`px-6 py-3 rounded-xl font-mono font-bold text-xs tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm uppercase ${
                   selectedOption
                     ? 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer hover:shadow-md'
                     : 'bg-slate-100 text-slate-400 cursor-not-allowed'

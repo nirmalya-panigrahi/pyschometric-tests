@@ -12,6 +12,7 @@ import { SHL_QUESTIONS_TREE } from './data/shl_questions';
 import { SAVILLE_QUESTIONS } from './data/saville_questions';
 import { DAT_QUESTIONS } from './data/dat_questions';
 import { TALENT_Q_QUESTIONS_TREE } from './data/talent_q_questions';
+import { WATSON_GLASER_QUESTIONS } from './data/watson_glaser_questions';
 
 // Importing Custom Sub-components
 import TestSelectorHero from './components/TestSelectorHero';
@@ -66,6 +67,7 @@ export default function App() {
     if (testId === 'saville') return 240; // 4 minutes for Saville Swift SeriesAbilities
     if (testId === 'talent_q') return 240; // 4 minutes total (4 questions @ 60 seconds)
     if (testId === 'dat') return 450; // 7.5 minutes total (10 questions @ 45 seconds)
+    if (testId === 'watson_glaser') return 450; // 7.5 minutes total
     return 720;
   };
   
@@ -84,6 +86,7 @@ export default function App() {
     if (selectedTest === 'saville') return SAVILLE_QUESTIONS;
     if (selectedTest === 'dat') return DAT_QUESTIONS;
     if (selectedTest === 'talent_q') return talentQQuestions;
+    if (selectedTest === 'watson_glaser') return WATSON_GLASER_QUESTIONS;
     return QUESTIONS;
   })();
 

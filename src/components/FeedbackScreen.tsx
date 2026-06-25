@@ -43,6 +43,7 @@ export default function FeedbackScreen({
   const isCfit = questions.some(q => q.subDomain.startsWith('cfit_'));
   const isRavens = questions.some(q => q.subDomain === 'abstract_ravens');
   const isArctic = questions.some(q => q.subDomain === 'arctic_shores');
+  const isBirkman = questions.some(q => q.subDomain === 'birkman_anomaly');
   const isShl = questions.some(q => q.subDomain.startsWith('shl_'));
   const isSaville = questions.some(q => q.subDomain.startsWith('saville_'));
   const isWatsonGlaser = questions.some(q => q.subDomain.startsWith('watson_glaser_'));
@@ -58,6 +59,8 @@ export default function FeedbackScreen({
     testName = "Criteria Aptitude (CCAT)";
   } else if (isArctic) {
     testName = "Arctic Shores / HireVue GBA";
+  } else if (isBirkman) {
+    testName = "Birkman Cognitive-Style Sandbox";
   } else if (isShl) {
     testName = "SHL Verify G+ Suite";
   } else if (isSaville) {
@@ -107,7 +110,11 @@ export default function FeedbackScreen({
     const ans = answers[q.id];
     if (ans !== null) {
       subDomainStats[sub].answered++;
-      const isCorrect = isArctic ? (ans !== 'A') : (ans === q.correctAnswer);
+      const isCorrect = isArctic 
+        ? (ans !== 'A') 
+        : isBirkman 
+          ? (ans === 'A') 
+          : (ans === q.correctAnswer);
       if (isCorrect) {
         subDomainStats[sub].correct++;
       }
@@ -182,8 +189,16 @@ export default function FeedbackScreen({
     return { level: 'Developing Analytical Skills', desc: 'Can benefit from systematic training in propositional deductive logic and recognizing biases in corporate assumptions.' };
   };
 
+  const getBirkmanInterpretation = (score: number) => {
+    if (score >= 1500) return { level: 'Expert Logic Validator (95th+ Percentile)', desc: 'Exceptional visual logic validation. Isolated 100% of hidden anomalies, trace breaches, and statistical errors with flawless coordinate accuracy.' };
+    if (score >= 900) return { level: 'Advanced Analytical Auditor (75th-94th Percentile)', desc: 'High logical competence in validating data-streams and comparing raw values to trend lines. Isolated most anomaly points.' };
+    if (score >= 450) return { level: 'Standard Metric Reviewer', desc: 'Capable of cross-referencing values and locating structural faults under normal diagnostic paces.' };
+    return { level: 'Developing Data Auditor', desc: 'Tends to bypass complex contradictions. Benefits from systematic review of metric logic constraints.' };
+  };
+
   const getInterpretation = () => {
     if (isArctic) return getArcticInterpretation(gbaMetadata.cumulative_points);
+    if (isBirkman) return getBirkmanInterpretation(gbaMetadata.cumulative_points);
     if (isPica) return getPicaInterpretation(correctCount);
     if (isCfit) return getCfitIntelligence(correctCount);
     if (isRavens) return getRavensInterpretation(correctCount);
@@ -236,7 +251,7 @@ export default function FeedbackScreen({
             </div>
 
             <div className="flex items-center gap-6 py-4">
-              {isArctic ? (
+              {(isArctic || isBirkman) ? (
                 <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-emerald-400/30 flex flex-col items-center justify-center bg-indigo-950/50 backdrop-blur-sm shadow-inner shrink-0">
                   <span className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">{gbaMetadata.cumulative_points}</span>
                   <span className="text-[9px] uppercase text-emerald-400 font-bold border-t border-emerald-400/20 mt-1 pt-1">pts banked</span>
@@ -276,6 +291,19 @@ export default function FeedbackScreen({
                   <div>
                     <div className="text-[10px] font-mono text-slate-400">PEAK RISK</div>
                     <div className="text-sm font-semibold font-mono">{gbaMetadata.max_risk_multiplier}x</div>
+                  </div>
+                </>
+              ) : isBirkman ? (
+                <>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">ANOMALY ISOLATION</div>
+                    <div className="text-sm font-semibold font-mono">
+                      {subDomainStats.birkman_anomaly?.correct || 0} / {subDomainStats.birkman_anomaly?.total || 0}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono text-slate-400">TOTAL ROUNDS</div>
+                    <div className="text-sm font-semibold font-mono">{gbaMetadata.rounds_banked} / 6</div>
                   </div>
                 </>
               ) : isSaville ? (
@@ -411,6 +439,7 @@ export default function FeedbackScreen({
           else if (sub === 'pica_verbal') displayLabel = 'PICA Verbal Analogy';
           else if (sub === 'pica_math') displayLabel = 'PICA Balanced Arithmetic';
           else if (sub === 'arctic_shores') displayLabel = 'Balloon Analogue Risk';
+          else if (sub === 'birkman_anomaly') displayLabel = 'Birkman Anomaly Detection';
           else if (sub === 'shl_verbal') displayLabel = 'SHL Verbal Logic';
           else if (sub === 'shl_numerical') displayLabel = 'SHL Numerical Deduction';
           else if (sub === 'shl_inductive') displayLabel = 'SHL Inductive Flowcharts';

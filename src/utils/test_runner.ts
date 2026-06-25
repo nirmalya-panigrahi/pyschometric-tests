@@ -1,6 +1,7 @@
 import { SHL_QUESTIONS_TREE } from '../data/shl_questions';
 import { TALENT_Q_QUESTIONS_TREE } from '../data/talent_q_questions';
 import { DAT_QUESTIONS } from '../data/dat_questions';
+import { BIRKMAN_QUESTIONS, BIRKMAN_ROUNDS } from '../data/birkman_questions';
 
 let passes = 0;
 let fails = 0;
@@ -104,6 +105,38 @@ try {
   assert(spatialQs.every(q => !!q.datArtifact && q.datArtifact.type === 'spatial'), 'All Space Relations questions have valid 2D flat layout projection templates.');
 } catch (e: any) {
   console.error('Unit 3 Exception:', e);
+  fails++;
+}
+
+// ==========================================================
+// TEST UNIT 4: BIRKMAN COGNITIVE ANOMALY DETECTION
+// ==========================================================
+console.log('\nUnit 4: Birkman Anomaly Detection Dataset & Schema...');
+try {
+  assert(BIRKMAN_ROUNDS.length === 6, 'Birkman rounds pool contains exactly 6 comprehensive sub-test rounds.');
+  assert(BIRKMAN_QUESTIONS.length === 6, 'Birkman questions list contains exactly 6 parallel items.');
+
+  // Validate the structure of each Birkman round
+  const allRoundsValid = BIRKMAN_ROUNDS.every((round, index) => {
+    const hasCorrectFields = (
+      round.id === index + 1 &&
+      !!round.title &&
+      !!round.scenario &&
+      !!round.rawJson &&
+      !!round.faultDescription &&
+      (round.targetMetric === 'conversion' || round.targetMetric === 'churn' || round.targetMetric === 'overhead') &&
+      !!round.correctExplanation &&
+      !!round.charts
+    );
+    return hasCorrectFields;
+  });
+  assert(allRoundsValid, 'All Birkman rounds match the specified BirkmanRound schema with matching round indexes.');
+
+  // Verify target metrics configuration
+  const firstRound = BIRKMAN_ROUNDS[0];
+  assert(firstRound.targetMetric === 'conversion', 'First Birkman round has conversion as target metric anomaly.');
+} catch (e: any) {
+  console.error('Unit 4 Exception:', e);
   fails++;
 }
 

@@ -67,6 +67,12 @@ This application translates strict psychometric proctor limits into an elegant, 
 - **Multi-Tiered Adaptive Routing**: Answering correctly scales up the next question's table dimensions and depth, while incorrect answers or item timeouts dynamically scale down the complexity and table metrics.
 - **Interactive Data Matrix**: Implements a high-density table interface inside a frozen split-pane. Users can live-sort, search-filter columns, and highlight specific grid cells or rows to eliminate irrelevant parameters and cross-reference variables under extreme pressure.
 
+#### 11. Birkman Cognitive Sandbox (NEW)
+- **Time Limit**: **10 minutes (600 seconds)**.
+- **Layout Variant**: `data_dashboard`
+- **Interactive Multi-Chart SVG Dashboard**: Implements three live-rendered SVG vector charts (Customer Funnel progression, Churn/Retention bars, and Financial Overhead lines) bound to live JSON corporate metadata.
+- **Precision Coordinate Targeting**: Operates as a gamified cognitive test where the candidate must hover and click precise pixel-coordinates within charts to target and isolate algebraic logical contradictions, zero-division values, and value overflows (e.g., Conversion Rate > 100%). Correct detections award +300 points; misclicks subtract -50 points.
+
 ---
 
 ## 📂 Project Content Sub-Domains

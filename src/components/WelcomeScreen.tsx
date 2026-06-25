@@ -11,6 +11,7 @@ import {
   Grid3X3, 
   Zap,
   TrendingUp,
+  Database,
   Award as RibbonIcon,
   ShieldCheck
 } from 'lucide-react';
@@ -121,6 +122,26 @@ export default function WelcomeScreen({ onStart, totalQuestions, testId }: Welco
           extraConstraints: [
             'Progression Multiplier: Each successful pump doubles the current balloon point multiplier (1x, 2x, 4x, 8x, 16x... 1024x). Popping reduces current round score to 0.',
             'Metadata Auditing: Tracks total click volume, click latency distribution, and peak risk points reached for reporting.'
+          ]
+        };
+      case 'birkman':
+        return {
+          title: 'Birkman Cognitive-Style Data Evaluation',
+          subtitle: 'Precision telemetry and data-stream analysis. Isolate logical contradictions, value overflows, and structural metric faults across multi-series SVG dashboard interfaces.',
+          badge: 'COGNITIVE: DATA SANDBOX',
+          icon: <Database className="w-8 h-8 text-emerald-400" />,
+          timeText: '10 Minutes (600s)',
+          poolText: '6 Scenario Rounds',
+          backtrackingText: 'Restricted (Scenario Flow)',
+          pacingRate: 'Analytical Self-Paced',
+          domains: [
+            { label: 'FUNNEL LOGIC', text: 'Validate customer conversion and retention ratios under algebraic constraints (e.g. conversion rates > 100%).', color: 'bg-emerald-100 text-emerald-750' },
+            { label: 'FINANCIAL DATA BREACH', text: 'Identify operational metrics and cost allocation contradictions, including missing payroll inputs and zero-division outputs.', color: 'bg-indigo-100 text-indigo-750' },
+            { label: 'LASER COORD TRACKING', text: 'Hover over SVG viewports to lock target coordinates. Hit and isolate precise logic faults.', color: 'bg-amber-100 text-amber-750' },
+          ],
+          extraConstraints: [
+            'No Mocking Integration: This module processes actual algebraic metric streams. There are no faked or mocked datasets; calculations must balance perfectly.',
+            'Precision Targeting: Misclicking stable metric coordinates deducts penalty points (-50 pts). Isolating the correct logic fault awards +300 pts.'
           ]
         };
       case 'shl':

@@ -26,9 +26,10 @@ export type SubDomain =
   | 'watson_glaser_inference'
   | 'watson_glaser_assumption'
   | 'watson_glaser_deduction'
-  | 'watson_glaser_interpretation';
+  | 'watson_glaser_interpretation'
+  | 'birkman_anomaly';
 
-export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q' | 'watson_glaser';
+export type TestId = 'wonderlic' | 'ccat' | 'ravens' | 'cfit' | 'pica' | 'arctic' | 'shl' | 'saville' | 'dat' | 'talent_q' | 'watson_glaser' | 'birkman';
 
 export interface RavenGraphic {
   shape: 'circle' | 'square' | 'triangle' | 'diamond' | 'cross' | 'plus' | 'dots' | 'grid' | 'arc' | 'star' | 'bar_h' | 'bar_v' | 'empty' | 'missing' | 'hexagon' | 'pentagon' | 'ring' | 'dot_in_circle' | 'nested_squares';

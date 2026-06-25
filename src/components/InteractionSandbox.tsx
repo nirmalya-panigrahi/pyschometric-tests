@@ -12,15 +12,28 @@ import {
   Activity, 
   Flame, 
   CheckCircle,
-  BarChart2
+  BarChart2,
+  Check,
+  X,
+  Info,
+  Search,
+  Cpu,
+  Users,
+  DollarSign,
+  Bug,
+  ArrowRight,
+  ChevronRight,
+  AlertTriangle
 } from 'lucide-react';
 import { TelemetryEvent, UserAnswers } from '../types';
+import { BIRKMAN_ROUNDS, BirkmanRound } from '../data/birkman_questions';
 
 interface InteractionSandboxProps {
   onFinish: () => void;
   onLogTelemetry: (event: TelemetryEvent) => void;
   answers: UserAnswers;
   setAnswers: React.Dispatch<React.SetStateAction<UserAnswers>>;
+  sandboxType?: 'bart' | 'data_dashboard';
 }
 
 interface Particle {
@@ -40,7 +53,8 @@ export default function InteractionSandbox({
   onFinish,
   onLogTelemetry,
   answers,
-  setAnswers
+  setAnswers,
+  sandboxType = 'bart'
 }: InteractionSandboxProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
@@ -53,6 +67,35 @@ export default function InteractionSandbox({
   const [roundHistory, setRoundHistory] = useState<{ round: number; multiplier: number; status: 'banked' | 'popped' }[]>([]);
   const [isPopped, setIsPopped] = useState<boolean>(false);
   const [isGameOver, setIsGameOver] = useState<boolean>(false);
+
+  // Birkman Cognitive / Component Sandbox States
+  const [birkmanRound, setBirkmanRound] = useState<number>(1);
+  const [totalBirkmanRounds] = useState<number>(6); // BIRKMAN_ROUNDS.length = 6
+  const [birkmanScore, setBirkmanScore] = useState<number>(0);
+  const [isAnomalousDetected, setIsAnomalousDetected] = useState<boolean>(false);
+  const [isWrongClicked, setIsWrongClicked] = useState<boolean>(false);
+  const [feedbackMessage, setFeedbackMessage] = useState<string>('');
+  const [hoveredCoordinate, setHoveredCoordinate] = useState<{ chart: string; x: number; y: number } | null>(null);
+  const [birkmanLogs, setBirkmanLogs] = useState<string[]>([
+    "[SYSTEM INIT] Birkman Component Sandbox Online.",
+    "[SCANNER] Ready. Standing by for telemetry coordinate hits..."
+  ]);
+  const [explanationConfirmed, setExplanationConfirmed] = useState<boolean>(false);
+  const [birkmanHistory, setBirkmanHistory] = useState<{ round: number; score: number; status: 'success' | 'incorrect' | 'skipped' }[]>([]);
+  const [birkmanFinished, setBirkmanFinished] = useState<boolean>(false);
+  const [lastScanResult, setLastScanResult] = useState<{ chart: string; x: number; y: number; success: boolean } | null>(null);
+  const [birkmanAnswersSaved, setBirkmanAnswersSaved] = useState<boolean>(false);
+
+  const handleMouseMove = (chartKey: string, e: React.MouseEvent<SVGSVGElement, MouseEvent>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const localX = Math.round((e.clientX - rect.left) / rect.width * 300);
+    const localY = Math.round((e.clientY - rect.top) / rect.height * 160);
+    setHoveredCoordinate({ chart: chartKey, x: localX, y: localY });
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredCoordinate(null);
+  };
   
   // Physics balloon settings
   const [balloonScale, setBalloonScale] = useState<number>(1);
@@ -563,12 +606,782 @@ export default function InteractionSandbox({
     }
   };
 
+  // ==========================================
+  // BIRKMAN COGNITIVE SANDBOX HANDLERS & HELPERS
+  // ==========================================
+  const addBirkmanLog = (logText: string) => {
+    const timeStr = new Date().toLocaleTimeString([], { hour12: false });
+    setBirkmanLogs((prev) => [`[${timeStr}] ${logText}`, ...prev.slice(0, 19)]);
+  };
+
+  const playBirkmanSound = (type: 'success' | 'failure' | 'scan') => {
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = new AudioContextClass();
+      
+      if (type === 'success') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } else if (type === 'failure') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.setValueAtTime(110, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } else {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(600, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.06);
+      }
+    } catch (e) {
+      console.warn("Audio Context blocked: ", e);
+    }
+  };
+
+  const handleBirkmanClick = (
+    chartType: 'churn' | 'conversion' | 'overhead',
+    e: React.MouseEvent<SVGSVGElement, MouseEvent>
+  ) => {
+    if (isAnomalousDetected || birkmanFinished) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+
+    const svgX = Math.round((clickX / rect.width) * 300);
+    const svgY = Math.round((clickY / rect.height) * 160);
+
+    const roundData = BIRKMAN_ROUNDS[birkmanRound - 1];
+    if (!roundData) return;
+
+    let dataPoints: { label: string; value: number; isAnomalous?: boolean }[] = [];
+    if (chartType === 'churn') dataPoints = roundData.charts.churnData;
+    else if (chartType === 'conversion') dataPoints = roundData.charts.conversionData;
+    else dataPoints = roundData.charts.overheadData;
+
+    const startX = 50;
+    const availableWidth = 210;
+    const step = dataPoints.length > 1 ? availableWidth / (dataPoints.length - 1) : availableWidth;
+
+    let foundPointIndex = -1;
+    let minDistance = 9999;
+
+    dataPoints.forEach((pt, idx) => {
+      const cx = startX + idx * step;
+      let cy = 80;
+      if (chartType === 'churn') {
+        cy = 140 - (pt.value * 20);
+      } else if (chartType === 'conversion') {
+        cy = 140 - (pt.value * 0.9);
+      } else {
+        cy = 140 - (pt.value / 12000);
+      }
+
+      const dist = Math.sqrt(Math.pow(svgX - cx, 2) + Math.pow(svgY - cy, 2));
+      if (dist < minDistance) {
+        minDistance = dist;
+        foundPointIndex = idx;
+      }
+    });
+
+    const clickedPoint = foundPointIndex !== -1 ? dataPoints[foundPointIndex] : null;
+
+    setClickVolume((v) => v + 1);
+
+    if (clickedPoint && minDistance < 28) {
+      if (clickedPoint.isAnomalous) {
+        playBirkmanSound('success');
+        setIsAnomalousDetected(true);
+        setIsWrongClicked(false);
+        setBirkmanScore((prev) => prev + 300);
+        setFeedbackMessage(`SUCCESS: Anomalous node isolated! ${roundData.correctExplanation}`);
+        addBirkmanLog(`[ALERT-RESOLVED] Structural logic fault detected in ${chartType.toUpperCase()} metrics! Node Value: ${clickedPoint.value}, Coord: (${svgX},${svgY})`);
+        
+        onLogTelemetry({
+          id: `birkman_round_${birkmanRound}_success`,
+          timestamp: Date.now(),
+          type: 'answer_select',
+          details: `Round ${birkmanRound} isolated correct anomaly in ${chartType} chart. Click: (${svgX},${svgY}), value: ${clickedPoint.value}`
+        });
+      } else {
+        playBirkmanSound('failure');
+        setIsWrongClicked(true);
+        setBirkmanScore((prev) => Math.max(0, prev - 50));
+        setFeedbackMessage(`STABLE FEED: Scan rejected. Node Value: ${clickedPoint.value} is logically consistent. Re-evaluate metrics.`);
+        addBirkmanLog(`[SCAN-REJECTED] Coordinate (${svgX},${svgY}) checked. Stable metric detected. No logic fault.`);
+        
+        onLogTelemetry({
+          id: `birkman_round_${birkmanRound}_normal_hit`,
+          timestamp: Date.now(),
+          type: 'misclick',
+          details: `Round ${birkmanRound} clicked stable element in ${chartType} chart. Click: (${svgX},${svgY}), value: ${clickedPoint.value}`
+        });
+      }
+      setLastScanResult({ chart: chartType, x: svgX, y: svgY, success: !!clickedPoint.isAnomalous });
+    } else {
+      playBirkmanSound('scan');
+      addBirkmanLog(`[SCANNER] Scanned coordinate (${svgX}, ${svgY}) on ${chartType.toUpperCase()} chart. No metric data detected at this address.`);
+      setLastScanResult({ chart: chartType, x: svgX, y: svgY, success: false });
+    }
+  };
+
+  const handleBirkmanSkip = () => {
+    if (birkmanFinished) return;
+    addBirkmanLog(`[SYSTEM] Scenario ${birkmanRound} voluntarily bypassed.`);
+    
+    setBirkmanHistory((prev) => [
+      ...prev,
+      { round: birkmanRound, score: 0, status: 'skipped' as const }
+    ]);
+
+    onLogTelemetry({
+      id: `birkman_round_${birkmanRound}_skipped`,
+      timestamp: Date.now(),
+      type: 'misclick',
+      details: `Birkman Scenario ${birkmanRound} bypassed.`
+    });
+
+    handleBirkmanRoundAdvance(0, 'skipped');
+  };
+
+  const handleBirkmanNext = () => {
+    if (!isAnomalousDetected) return;
+    
+    setBirkmanHistory((prev) => [
+      ...prev,
+      { round: birkmanRound, score: 300, status: 'success' as const }
+    ]);
+
+    handleBirkmanRoundAdvance(300, 'success');
+  };
+
+  const handleBirkmanRoundAdvance = (earnedPoints: number, status: 'success' | 'skipped') => {
+    const qId = 100 + birkmanRound;
+    const mappedAnswer = status === 'success' ? 'A' : 'B';
+    setAnswers((prev) => ({ ...prev, [qId]: mappedAnswer }));
+
+    if (birkmanRound < totalBirkmanRounds) {
+      setBirkmanRound((r) => r + 1);
+      setIsAnomalousDetected(false);
+      setIsWrongClicked(false);
+      setFeedbackMessage('');
+      setLastScanResult(null);
+      setExplanationConfirmed(false);
+      addBirkmanLog(`[SYSTEM] Initialized Scenario ${birkmanRound + 1}: loading raw stream...`);
+    } else {
+      setBirkmanFinished(true);
+      addBirkmanLog(`[SYSTEM-OVER] Birkman Component Test completed successfully! Total score compiled.`);
+    }
+  };
+
+  const handleBirkmanFinish = () => {
+    if (birkmanAnswersSaved) {
+      onFinish();
+      return;
+    }
+
+    const finalBirkmanMetadata = {
+      total_clicks: clickVolume,
+      birkman_score: birkmanScore,
+      rounds_completed: birkmanHistory.length,
+      success_count: birkmanHistory.filter(h => h.status === 'success').length,
+      skipped_count: birkmanHistory.filter(h => h.status === 'skipped').length,
+      is_birkman_perfect: birkmanHistory.filter(h => h.status === 'success').length === totalBirkmanRounds
+    };
+
+    onLogTelemetry({
+      id: 'GBA_ANALYTICS_METADATA',
+      timestamp: Date.now(),
+      type: 'answer_select',
+      details: JSON.stringify({
+        ...finalBirkmanMetadata,
+        cumulative_points: birkmanScore
+      })
+    });
+
+    setBirkmanAnswersSaved(true);
+    onFinish();
+  };
+
   // Calculate stats
   const validLatencies = clickTimestamps.filter((l) => l < 6000);
   const avgLatency = validLatencies.length > 0 
     ? Math.round(validLatencies.reduce((a, b) => a + b, 0) / validLatencies.length) 
     : 0;
 
+  if (sandboxType === 'data_dashboard') {
+    const roundData = BIRKMAN_ROUNDS[birkmanRound - 1];
+
+    if (birkmanFinished) {
+      const perfectScore = birkmanHistory.filter(h => h.status === 'success').length === totalBirkmanRounds;
+      return (
+        <div id="birkman-completion-screen" className="max-w-4xl mx-auto bg-white border border-slate-200 rounded-3xl p-8 shadow-xl space-y-8">
+          <div className="text-center space-y-4">
+            <div className="w-20 h-20 bg-indigo-50 border border-indigo-150 text-indigo-600 rounded-full flex items-center justify-center mx-auto shadow-sm animate-pulse">
+              <CheckCircle className="w-10 h-10" />
+            </div>
+            <div className="space-y-2">
+              <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold rounded-full uppercase tracking-wider">
+                Assessment Compiled
+              </span>
+              <h2 className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+                Birkman Component Test Complete
+              </h2>
+              <p className="text-slate-500 max-w-lg mx-auto text-sm leading-relaxed">
+                Your cognitive-style metrics, micro-interaction speeds, and logical coordinate isolation accuracy have been successfully calibrated.
+              </p>
+            </div>
+          </div>
+
+          {/* Performance Dashboard */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-150 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-mono font-bold uppercase">
+                <BarChart2 className="w-4 h-4 text-indigo-500" /> Cumulative Score
+              </div>
+              <div className="mt-4">
+                <div className="text-4xl font-black text-slate-900 font-mono">{birkmanScore}</div>
+                <div className="text-xs text-slate-400 mt-1">out of {totalBirkmanRounds * 300} max points</div>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-150 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-mono font-bold uppercase">
+                <Check className="w-4 h-4 text-emerald-500" /> Isolation Accuracy
+              </div>
+              <div className="mt-4">
+                <div className="text-4xl font-black text-slate-900 font-mono">
+                  {Math.round((birkmanHistory.filter(h => h.status === 'success').length / totalBirkmanRounds) * 100)}%
+                </div>
+                <div className="text-xs text-slate-400 mt-1">
+                  {birkmanHistory.filter(h => h.status === 'success').length} of {totalBirkmanRounds} logic faults isolated
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-150 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-mono font-bold uppercase">
+                <Activity className="w-4 h-4 text-amber-500" /> Scanning Pace
+              </div>
+              <div className="mt-4">
+                <div className="text-4xl font-black text-slate-900 font-mono">
+                  {clickVolume > 0 ? `${Math.round(60 / clickVolume)}s` : 'N/A'}
+                </div>
+                <div className="text-xs text-slate-400 mt-1">average dwell scan time per node</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Round-by-Round breakdown audit */}
+          <div className="space-y-4">
+            <h4 className="text-sm font-bold font-mono text-slate-700 uppercase tracking-widest flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-slate-500" /> Cognitive Scenario Audit Log
+            </h4>
+            <div className="border border-slate-150 rounded-2xl divide-y divide-slate-150 overflow-hidden">
+              {birkmanHistory.map((h, i) => {
+                const rd = BIRKMAN_ROUNDS[i];
+                return (
+                  <div key={i} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono text-slate-400">Scenario #{h.round}</span>
+                        <span className="text-sm font-bold text-slate-800">{rd?.title}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 max-w-xl">{rd?.faultDescription}</p>
+                    </div>
+                    <div>
+                      {h.status === 'success' ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold rounded-lg">
+                          <Check className="w-3.5 h-3.5" /> Isolated
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 border border-slate-200 text-slate-600 font-mono text-xs font-bold rounded-lg">
+                          <X className="w-3.5 h-3.5" /> Bypassed
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            onClick={handleBirkmanFinish}
+            className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold font-mono text-sm tracking-widest shadow-lg hover:shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2 uppercase"
+          >
+            <span>COMPILE BIRKMAN COGNITIVE PROFILE</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div id="birkman-dashboard-layout" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* LEFT PANEL: Live raw data streams & diagnostics (col-span-4) */}
+        <div className="lg:col-span-4 flex flex-col space-y-6">
+          
+          {/* Active Progress Scorecard */}
+          <div className="bg-slate-900 text-white border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-slate-800 rounded-bl-full -mr-12 -mt-12 -z-10 opacity-35" />
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span className="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 font-mono text-[9px] font-bold rounded-md uppercase tracking-wider">
+                Birkman Sandbox
+              </span>
+              <span className="text-xs font-mono font-bold text-indigo-400">
+                Aptitude Score: {birkmanScore} pts
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <div className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Active Scenario</div>
+              <h4 className="text-xl font-extrabold text-white tracking-tight">
+                Scenario {birkmanRound} of {totalBirkmanRounds}
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed pt-1 font-sans">
+                {roundData?.scenario}
+              </p>
+            </div>
+          </div>
+
+          {/* Raw JSON Data Stream block */}
+          <div className="bg-slate-950 border border-slate-800 rounded-3xl p-5 shadow-inner flex flex-col space-y-3 relative overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+              <h4 className="text-xs font-bold font-mono uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
+                <Database className="w-4 h-4" /> Raw JSON Metric Stream
+              </h4>
+              <span className="inline-flex items-center gap-1 text-[9px] font-mono text-emerald-500 font-bold bg-emerald-500/10 px-2 py-0.5 rounded">
+                LIVE BLOCK
+              </span>
+            </div>
+
+            <div className="overflow-x-auto text-[11px] font-mono text-emerald-400 bg-slate-900/60 p-4 rounded-xl max-h-[280px] overflow-y-auto leading-normal border border-slate-800/50">
+              <pre className="whitespace-pre-wrap">{roundData?.rawJson}</pre>
+            </div>
+
+            <div className="text-[9px] text-slate-500 font-mono flex items-center gap-1">
+              <Info className="w-3.5 h-3.5" />
+              <span>Trace mathematical contradictions or value breaches in fields above.</span>
+            </div>
+          </div>
+
+          {/* Scanner diagnostics live console */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col space-y-3">
+            <h4 className="text-xs font-bold font-mono text-slate-700 uppercase tracking-widest flex items-center gap-1.5 border-b pb-2">
+              <Bug className="w-4 h-4 text-slate-400" /> Scanner Logs & Coordinates
+            </h4>
+
+            {/* Hovered coordinates overlay tracker */}
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-150 flex items-center justify-between text-xs font-mono text-slate-600">
+              <span>SCANNER CROSSHAIR:</span>
+              <span>
+                {hoveredCoordinate ? (
+                  <strong className="text-indigo-600">
+                    {hoveredCoordinate.chart.toUpperCase()} (X: {hoveredCoordinate.x}, Y: {hoveredCoordinate.y})
+                  </strong>
+                ) : (
+                  <span className="text-slate-400">OUT OF BOUNDS</span>
+                )}
+              </span>
+            </div>
+
+            {/* Live Ticker Feed */}
+            <div className="space-y-1.5 max-h-[140px] overflow-y-auto font-mono text-[10px] text-slate-500 leading-normal pr-1">
+              {birkmanLogs.map((log, idx) => (
+                <div key={idx} className="truncate border-b border-slate-50 pb-1">
+                  {log}
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        {/* RIGHT PANEL: Interactive localized coordinate SVG charts (col-span-8) */}
+        <div className="lg:col-span-8 flex flex-col space-y-6">
+          
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm flex flex-col space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <span className="text-[10px] font-mono font-bold text-indigo-500 uppercase tracking-wider">
+                  Interactive Analytical Pipeline
+                </span>
+                <h3 className="text-lg font-bold text-slate-800 tracking-tight">
+                  Coordinate Charts: {roundData?.title}
+                </h3>
+              </div>
+              <div className="text-right">
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400">
+                  <Search className="w-3.5 h-3.5 animate-pulse" /> Precision Hit Selector Active
+                </span>
+              </div>
+            </div>
+            <p className="text-xs text-slate-500">
+              Hover over charts to activate the coordinate laser scanner. Compare the charted values to the JSON configuration stream, then <strong>click directly on the logical anomaly point</strong> to isolate and quarantine it.
+            </p>
+          </div>
+
+          {/* THE THREE LOCALIZED COORDINATE CHARTS */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Chart 1: Customer Churn Trend */}
+            <div className="bg-white border-2 border-slate-200/90 rounded-3xl p-4 flex flex-col space-y-3 relative overflow-hidden group">
+              <div className="flex justify-between items-center">
+                <h4 className="text-xs font-bold font-mono uppercase text-slate-500 tracking-wider">
+                  1. Churn Ratio (%)
+                </h4>
+                <span className="text-[10px] font-mono bg-slate-50 border px-1.5 py-0.5 rounded text-slate-500">
+                  Line Chart
+                </span>
+              </div>
+
+              <div className="relative bg-slate-50/50 rounded-2xl border border-slate-100 h-[170px] flex items-center justify-center">
+                <svg
+                  viewBox="0 0 300 160"
+                  className="w-full h-full cursor-crosshair"
+                  onMouseMove={(e) => handleMouseMove('churn', e)}
+                  onMouseLeave={handleMouseLeave}
+                  onClick={(e) => handleBirkmanClick('churn', e)}
+                >
+                  <defs>
+                    <linearGradient id="churnGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.15" />
+                      <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Grid Lines */}
+                  <line x1="30" y1="30" x2="280" y2="30" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="65" x2="280" y2="65" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="100" x2="280" y2="100" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="140" x2="280" y2="140" stroke="#cbd5e1" strokeWidth="1.5" />
+
+                  {/* Y Axis ticks & numbers */}
+                  <text x="12" y="34" className="text-[8px] font-mono fill-slate-400">5%</text>
+                  <text x="12" y="69" className="text-[8px] font-mono fill-slate-400">3%</text>
+                  <text x="12" y="104" className="text-[8px] font-mono fill-slate-400">1%</text>
+                  <text x="12" y="144" className="text-[8px] font-mono fill-slate-400">0%</text>
+
+                  {/* Dynamic Path drawing */}
+                  {(() => {
+                    const points = roundData?.charts.churnData || [];
+                    const startX = 50;
+                    const step = points.length > 1 ? 210 / (points.length - 1) : 210;
+                    const coords = points.map((p, idx) => ({
+                      x: startX + idx * step,
+                      y: 140 - (p.value * 20)
+                    }));
+                    const dPath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+                    const dArea = `${dPath} L ${coords[coords.length - 1]?.x || 260} 140 L 50 140 Z`;
+
+                    return (
+                      <>
+                        <path d={dArea} fill="url(#churnGradient)" />
+                        <path d={dPath} stroke="#f43f5e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+                        {/* Nodes */}
+                        {points.map((p, idx) => {
+                          const cx = startX + idx * step;
+                          const cy = 140 - (p.value * 20);
+                          const isAnomDetected = p.isAnomalous && isAnomalousDetected;
+                          return (
+                            <g key={idx} className="group/node">
+                              {isAnomDetected && (
+                                <circle cx={cx} cy={cy} r={14} fill="#10b981" fillOpacity="0.25" className="animate-ping" />
+                              )}
+                              <circle
+                                cx={cx}
+                                cy={cy}
+                                r={p.isAnomalous && isAnomalousDetected ? 7 : 5}
+                                fill={isAnomDetected ? "#10b981" : "#f43f5e"}
+                                stroke="white"
+                                strokeWidth="1.5"
+                                className="transition-all hover:scale-150 duration-200"
+                              />
+                              <text x={cx} y="154" textAnchor="middle" className="text-[8px] font-mono fill-slate-500 font-bold">{p.label}</text>
+                              <text x={cx} y={cy - 10} textAnchor="middle" className="text-[7px] font-mono fill-slate-700 font-bold opacity-0 group-hover/node:opacity-100 bg-white transition-opacity">{p.value}%</text>
+                            </g>
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
+
+                  {/* Real-time Hover Crosshair overlay */}
+                  {hoveredCoordinate && hoveredCoordinate.chart === 'churn' && (
+                    <>
+                      <line x1="30" y1={hoveredCoordinate.y} x2="280" y2={hoveredCoordinate.y} stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <line x1={hoveredCoordinate.x} y1="30" x2={hoveredCoordinate.x} y2="140" stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <circle cx={hoveredCoordinate.x} cy={hoveredCoordinate.y} r={3} fill="#6366f1" />
+                    </>
+                  )}
+                </svg>
+              </div>
+            </div>
+
+            {/* Chart 2: Lead-to-Customer Conversion Funnel */}
+            <div className="bg-white border-2 border-slate-200/90 rounded-3xl p-4 flex flex-col space-y-3 relative overflow-hidden group">
+              <div className="flex justify-between items-center">
+                <h4 className="text-xs font-bold font-mono uppercase text-slate-500 tracking-wider">
+                  2. Conversion Rate (%)
+                </h4>
+                <span className="text-[10px] font-mono bg-slate-50 border px-1.5 py-0.5 rounded text-slate-500">
+                  Bar Chart
+                </span>
+              </div>
+
+              <div className="relative bg-slate-50/50 rounded-2xl border border-slate-100 h-[170px] flex items-center justify-center">
+                <svg
+                  viewBox="0 0 300 160"
+                  className="w-full h-full cursor-crosshair"
+                  onMouseMove={(e) => handleMouseMove('conversion', e)}
+                  onMouseLeave={handleMouseLeave}
+                  onClick={(e) => handleBirkmanClick('conversion', e)}
+                >
+                  {/* Grid Lines */}
+                  <line x1="30" y1="30" x2="280" y2="30" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="65" x2="280" y2="65" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="100" x2="280" y2="100" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="140" x2="280" y2="140" stroke="#cbd5e1" strokeWidth="1.5" />
+
+                  {/* Y Axis ticks & numbers */}
+                  <text x="10" y="34" className="text-[8px] font-mono fill-slate-400">120%</text>
+                  <text x="10" y="69" className="text-[8px] font-mono fill-slate-400">80%</text>
+                  <text x="10" y="104" className="text-[8px] font-mono fill-slate-400">40%</text>
+                  <text x="10" y="144" className="text-[8px] font-mono fill-slate-400">0%</text>
+
+                  {/* Dynamic Bars drawing */}
+                  {(() => {
+                    const points = roundData?.charts.conversionData || [];
+                    const startX = 50;
+                    const step = points.length > 1 ? 210 / (points.length - 1) : 210;
+
+                    return points.map((p, idx) => {
+                      const cx = startX + idx * step;
+                      const cy = 140 - (p.value * 0.9);
+                      const isAnomDetected = p.isAnomalous && isAnomalousDetected;
+                      
+                      return (
+                        <g key={idx} className="group/bar">
+                          {isAnomDetected && (
+                            <rect x={cx - 16} y={cy - 4} width={32} height={140 - cy + 8} rx={6} fill="#10b981" fillOpacity="0.2" className="animate-pulse" />
+                          )}
+                          <rect
+                            x={cx - 10}
+                            y={cy}
+                            width={20}
+                            height={Math.max(1, 140 - cy)}
+                            rx={3}
+                            fill={isAnomDetected ? "#10b981" : "#4f46e5"}
+                            className="transition-all duration-200 hover:brightness-110"
+                          />
+                          <text x={cx} y="154" textAnchor="middle" className="text-[8px] font-mono fill-slate-500 font-bold">{p.label}</text>
+                          <text x={cx} y={cy - 8} textAnchor="middle" className="text-[7px] font-mono fill-slate-700 font-bold opacity-0 group-hover/bar:opacity-100 bg-white transition-opacity">{p.value}%</text>
+                        </g>
+                      );
+                    });
+                  })()}
+
+                  {/* Real-time Hover Crosshair overlay */}
+                  {hoveredCoordinate && hoveredCoordinate.chart === 'conversion' && (
+                    <>
+                      <line x1="30" y1={hoveredCoordinate.y} x2="280" y2={hoveredCoordinate.y} stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <line x1={hoveredCoordinate.x} y1="30" x2={hoveredCoordinate.x} y2="140" stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <circle cx={hoveredCoordinate.x} cy={hoveredCoordinate.y} r={3} fill="#6366f1" />
+                    </>
+                  )}
+                </svg>
+              </div>
+            </div>
+
+            {/* Chart 3: Operating Overhead Cost */}
+            <div className="bg-white border-2 border-slate-200/90 rounded-3xl p-4 flex flex-col space-y-3 relative overflow-hidden group">
+              <div className="flex justify-between items-center">
+                <h4 className="text-xs font-bold font-mono uppercase text-slate-500 tracking-wider">
+                  3. Operating Overhead ($)
+                </h4>
+                <span className="text-[10px] font-mono bg-slate-50 border px-1.5 py-0.5 rounded text-slate-500">
+                  Area Chart
+                </span>
+              </div>
+
+              <div className="relative bg-slate-50/50 rounded-2xl border border-slate-100 h-[170px] flex items-center justify-center">
+                <svg
+                  viewBox="0 0 300 160"
+                  className="w-full h-full cursor-crosshair"
+                  onMouseMove={(e) => handleMouseMove('overhead', e)}
+                  onMouseLeave={handleMouseLeave}
+                  onClick={(e) => handleBirkmanClick('overhead', e)}
+                >
+                  <defs>
+                    <linearGradient id="overheadGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Grid Lines */}
+                  <line x1="30" y1="30" x2="280" y2="30" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="65" x2="280" y2="65" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="100" x2="280" y2="100" stroke="#f1f5f9" strokeWidth="1" strokeDasharray="3 3" />
+                  <line x1="30" y1="140" x2="280" y2="140" stroke="#cbd5e1" strokeWidth="1.5" />
+
+                  {/* Y Axis ticks & numbers */}
+                  <text x="8" y="34" className="text-[8px] font-mono fill-slate-400">1.3M</text>
+                  <text x="8" y="69" className="text-[8px] font-mono fill-slate-400">900k</text>
+                  <text x="8" y="104" className="text-[8px] font-mono fill-slate-400">500k</text>
+                  <text x="8" y="144" className="text-[8px] font-mono fill-slate-400">0</text>
+
+                  {/* Dynamic Area drawing */}
+                  {(() => {
+                    const points = roundData?.charts.overheadData || [];
+                    const startX = 50;
+                    const step = points.length > 1 ? 210 / (points.length - 1) : 210;
+                    const coords = points.map((p, idx) => ({
+                      x: startX + idx * step,
+                      y: 140 - (p.value / 12000)
+                    }));
+                    const dPath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
+                    const dArea = `${dPath} L ${coords[coords.length - 1]?.x || 260} 140 L 50 140 Z`;
+
+                    return (
+                      <>
+                        <path d={dArea} fill="url(#overheadGradient)" />
+                        <path d={dPath} stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+                        {/* Nodes */}
+                        {points.map((p, idx) => {
+                          const cx = startX + idx * step;
+                          const cy = 140 - (p.value / 12000);
+                          const isAnomDetected = p.isAnomalous && isAnomalousDetected;
+                          return (
+                            <g key={idx} className="group/overheadNode">
+                              {isAnomDetected && (
+                                <circle cx={cx} cy={cy} r={14} fill="#10b981" fillOpacity="0.25" className="animate-ping" />
+                              )}
+                              <circle
+                                cx={cx}
+                                cy={cy}
+                                r={p.isAnomalous && isAnomalousDetected ? 7 : 5}
+                                fill={isAnomDetected ? "#10b981" : "#f59e0b"}
+                                stroke="white"
+                                strokeWidth="1.5"
+                                className="transition-all hover:scale-150 duration-200"
+                              />
+                              <text x={cx} y="154" textAnchor="middle" className="text-[8px] font-mono fill-slate-500 font-bold">{p.label}</text>
+                              <text x={cx} y={cy - 10} textAnchor="middle" className="text-[7px] font-mono fill-slate-700 font-bold opacity-0 group-hover/overheadNode:opacity-100 bg-white transition-opacity">${p.value.toLocaleString()}</text>
+                            </g>
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
+
+                  {/* Real-time Hover Crosshair overlay */}
+                  {hoveredCoordinate && hoveredCoordinate.chart === 'overhead' && (
+                    <>
+                      <line x1="30" y1={hoveredCoordinate.y} x2="280" y2={hoveredCoordinate.y} stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <line x1={hoveredCoordinate.x} y1="30" x2={hoveredCoordinate.x} y2="140" stroke="#6366f1" strokeWidth="0.75" strokeDasharray="2 2" />
+                      <circle cx={hoveredCoordinate.x} cy={hoveredCoordinate.y} r={3} fill="#6366f1" />
+                    </>
+                  )}
+                </svg>
+              </div>
+            </div>
+
+          </div>
+
+          {/* ACTIVE QUARANTINE FEEDBACK & EXPLANATION HUB */}
+          <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 space-y-4">
+            <div className="flex items-start gap-4">
+              <div className={`p-3 rounded-2xl shrink-0 text-white ${isAnomalousDetected ? 'bg-emerald-600' : isWrongClicked ? 'bg-rose-600' : 'bg-slate-700'}`}>
+                {isAnomalousDetected ? (
+                  <Check className="w-6 h-6" />
+                ) : isWrongClicked ? (
+                  <AlertTriangle className="w-6 h-6" />
+                ) : (
+                  <Search className="w-6 h-6 animate-pulse" />
+                )}
+              </div>
+
+              <div className="space-y-1.5 flex-1">
+                <h4 className="text-sm font-bold text-slate-800 font-mono uppercase tracking-wider">
+                  {isAnomalousDetected ? 'ALERT ISOLATED & RESOLVED' : isWrongClicked ? 'SCAN EXCEPTION REPORT' : 'FEED INTEGRITY MONITOR'}
+                </h4>
+                <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                  {feedbackMessage || 'System standing by. Cross-reference the raw JSON configuration parameters with the charted trends. Once you identify a value breach or algebraic contradiction, click its precise data point on the graphs.'}
+                </p>
+              </div>
+            </div>
+
+            {/* If isolated, render detailed cognitive summary & progression button */}
+            {isAnomalousDetected && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-emerald-50 border border-emerald-250 p-4 rounded-2xl space-y-3"
+              >
+                <div className="text-xs text-emerald-850 font-sans leading-relaxed">
+                  <strong>EXPLANATION & ANALYSIS:</strong> {roundData?.faultDescription}
+                </div>
+                
+                <button
+                  onClick={handleBirkmanNext}
+                  className="py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold font-mono text-xs tracking-wider flex items-center gap-1.5 cursor-pointer uppercase transition-all shadow-md hover:shadow-emerald-500/10"
+                >
+                  <span>CONFIRM & ADVANCE TO SCENARIO {birkmanRound < totalBirkmanRounds ? birkmanRound + 1 : 'RESULTS'}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </motion.div>
+            )}
+
+            {/* Skip Actions */}
+            {!isAnomalousDetected && (
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  onClick={handleBirkmanSkip}
+                  className="py-2.5 px-5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-bold font-mono text-xs tracking-wider transition-all cursor-pointer"
+                >
+                  SKIP SCENARIO
+                </button>
+              </div>
+            )}
+          </div>
+
+        </div>
+
+      </div>
+    );
+  }
+
+  // ==========================================
+  // DEFAULT BART BALLOON GAME VIEWPORT
+  // ==========================================
   return (
     <div id="gba-container" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       

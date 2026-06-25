@@ -7,6 +7,7 @@ import { RAVENS_QUESTIONS } from './data/ravens_questions';
 import { CFIT_QUESTIONS } from './data/cfit_questions';
 import { PICA_QUESTIONS } from './data/pica_questions';
 import { ARCTIC_QUESTIONS } from './data/arctic_questions';
+import { BIRKMAN_QUESTIONS } from './data/birkman_questions';
 import { UserAnswers, QuestionFlags, QuestionVisited, TelemetryEvent, TestPhase, TestId } from './types';
 import { SHL_QUESTIONS_TREE } from './data/shl_questions';
 import { SAVILLE_QUESTIONS } from './data/saville_questions';
@@ -82,6 +83,7 @@ export default function App() {
     if (selectedTest === 'cfit') return CFIT_QUESTIONS;
     if (selectedTest === 'pica') return PICA_QUESTIONS;
     if (selectedTest === 'arctic') return ARCTIC_QUESTIONS;
+    if (selectedTest === 'birkman') return BIRKMAN_QUESTIONS;
     if (selectedTest === 'shl') return shlQuestions;
     if (selectedTest === 'saville') return SAVILLE_QUESTIONS;
     if (selectedTest === 'dat') return DAT_QUESTIONS;
@@ -505,9 +507,9 @@ export default function App() {
             )}
 
             {phase === 'active' && (
-              selectedTest === 'arctic' ? (
+              (selectedTest === 'arctic' || selectedTest === 'birkman') ? (
                 <motion.div
-                  key="gba-test"
+                  key={`${selectedTest}-sandbox`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -518,6 +520,7 @@ export default function App() {
                     onLogTelemetry={handleLogTelemetry}
                     answers={answers}
                     setAnswers={setAnswers}
+                    sandboxType={selectedTest === 'birkman' ? 'data_dashboard' : 'bart'}
                   />
                 </motion.div>
               ) : (

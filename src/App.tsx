@@ -14,9 +14,6 @@ import { SAVILLE_QUESTIONS } from './data/saville_questions';
 import { DAT_QUESTIONS } from './data/dat_questions';
 import { TALENT_Q_QUESTIONS_TREE } from './data/talent_q_questions';
 import { WATSON_GLASER_QUESTIONS } from './data/watson_glaser_questions';
-import { SJT_QUESTIONS } from './data/sjt_questions';
-import { BVA_QUESTIONS } from './data/bva_questions';
-import { SVQ_QUESTIONS } from './data/svq_questions';
 
 // Importing Custom Sub-components
 import TestSelectorHero from './components/TestSelectorHero';
@@ -27,8 +24,6 @@ import ActiveQuestion from './components/ActiveQuestion';
 import TrackingOverlay from './components/TrackingOverlay';
 import FeedbackScreen from './components/FeedbackScreen';
 import InteractionSandbox from './components/InteractionSandbox';
-import ForcedChoice from './components/ForcedChoice';
-import LinearScaler from './components/LinearScaler';
 
 export default function App() {
   // State variables
@@ -74,9 +69,6 @@ export default function App() {
     if (testId === 'talent_q') return 240; // 4 minutes total (4 questions @ 60 seconds)
     if (testId === 'dat') return 450; // 7.5 minutes total (10 questions @ 45 seconds)
     if (testId === 'watson_glaser') return 450; // 7.5 minutes total
-    if (testId === 'sjt') return 450; // 7.5 minutes total for Custom SJTs
-    if (testId === 'bva') return 600; // 10.0 minutes total for Barrett BVA
-    if (testId === 'svq') return 600; // 10.0 minutes total for Schwartz SVQ
     return 720;
   };
   
@@ -97,9 +89,6 @@ export default function App() {
     if (selectedTest === 'dat') return DAT_QUESTIONS;
     if (selectedTest === 'talent_q') return talentQQuestions;
     if (selectedTest === 'watson_glaser') return WATSON_GLASER_QUESTIONS;
-    if (selectedTest === 'sjt') return SJT_QUESTIONS;
-    if (selectedTest === 'bva') return BVA_QUESTIONS;
-    if (selectedTest === 'svq') return SVQ_QUESTIONS;
     return QUESTIONS;
   })();
 
@@ -518,39 +507,7 @@ export default function App() {
             )}
 
             {phase === 'active' && (
-              selectedTest === 'svq' ? (
-                <motion.div
-                  key="svq-sandbox"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="w-full"
-                >
-                  <LinearScaler
-                    onFinish={handleFinishTest}
-                    onLogTelemetry={handleLogTelemetry}
-                    onSaveAnswers={(svqAnswers) => {
-                      setAnswers(prev => ({ ...prev, ...svqAnswers }));
-                    }}
-                  />
-                </motion.div>
-              ) : selectedTest === 'bva' ? (
-                <motion.div
-                  key="bva-sandbox"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="w-full"
-                >
-                  <ForcedChoice
-                    onFinish={handleFinishTest}
-                    onLogTelemetry={handleLogTelemetry}
-                    onSaveAnswers={(bvaAnswers) => {
-                      setAnswers(prev => ({ ...prev, ...bvaAnswers }));
-                    }}
-                  />
-                </motion.div>
-              ) : (selectedTest === 'arctic' || selectedTest === 'birkman') ? (
+              (selectedTest === 'arctic' || selectedTest === 'birkman') ? (
                 <motion.div
                   key={`${selectedTest}-sandbox`}
                   initial={{ opacity: 0 }}
@@ -602,7 +559,7 @@ export default function App() {
                       timerMode={(selectedTest === 'ravens' || selectedTest === 'shl' || selectedTest === 'talent_q') ? 'per_item' : 'global'}
                       itemSecondsLeft={itemSecondsLeft}
                       layoutVariant={
-                        (selectedTest === 'saville' || selectedTest === 'talent_q' || selectedTest === 'sjt')
+                        (selectedTest === 'saville' || selectedTest === 'talent_q')
                           ? 'split_pane'
                           : (selectedTest === 'ravens' || selectedTest === 'shl')
                           ? 'visual_pattern_grid'

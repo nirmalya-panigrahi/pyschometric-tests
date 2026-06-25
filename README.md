@@ -73,26 +73,6 @@ This application translates strict psychometric proctor limits into an elegant, 
 - **Interactive Multi-Chart SVG Dashboard**: Implements three live-rendered SVG vector charts (Customer Funnel progression, Churn/Retention bars, and Financial Overhead lines) bound to live JSON corporate metadata.
 - **Precision Coordinate Targeting**: Operates as a gamified cognitive test where the candidate must hover and click precise pixel-coordinates within charts to target and isolate algebraic logical contradictions, zero-division values, and value overflows (e.g., Conversion Rate > 100%). Correct detections award +300 points; misclicks subtract -50 points.
 
-#### 12. Custom SJTs (Attitudes / Behave) (NEW)
-- **Time Limit**: **7.5 minutes (450 seconds)**.
-- **Layout Variant**: `split_pane`
-- **Mock Enterprise Chat Stream Layout**: Simulates modern workspace pressure inside a Slack/Teams-style workspace stream. Prompts detail inter-personal team disputes, operational budget shortages, and ethical compliance issues with detailed characters, roles, and message threads.
-- **Clickable Message-Card Reply Blocks**: Response drafts are structured as clickable message reply cards in a split-pane interface. Clicking a card logs telemetric click coordinates and dispatches the selection with an immediate single-click submission.
-
-#### 13. Barrett Values Assessment (BVA) (NEW)
-- **Time Limit**: Exactly **10 minutes (600 seconds)**.
-- **Allocation Mode**: `kanban_card_sort` implemented inside `<ForcedChoice/>`.
-- **Kanban Card Drag-and-Drop sorting**: Users sort a randomized deck of 100 professional core values words (e.g. Accountability, Innovation, Velocity, Autonomy, Synergy) across three vertical tracks: "Core to Me", "Desirable", and "Irrelevant".
-- **Dynamic Limit Engine Overlay**: Includes active validation restricting the "Core to Me" track to a maximum limit of **5 cards**, preventing further drops and displaying custom overlay warnings.
-- **Visual Definition Metadata**: Displays 4-word professional explanatory tooltips directly on values blocks when hovered.
-
-#### 14. Schwartz Values Questionnaire (SVQ) (NEW)
-- **Time Limit**: Exactly **10 minutes (600 seconds)**.
-- **Allocation Mode**: Discrete radio-toggle rating matrix inside `<LinearScaler/>` configured with `scaleSteps="9"`.
-- **Asymmetric 9-Step Linear Scaler**: Users rate 57 distinct self-direction and behavioral statements across a non-linear 9-point scale ranging explicitly from -1 (Opposed to my values) to 0 (Not important) up to 7 (Of supreme importance).
-- **Universal Drivers Matrix**: Real-time aggregation showing average scores across 10 distinct basic human motivational dimensions (Self-Direction, Stimulation, Hedonism, Achievement, Power, Security, Conformity, Tradition, Benevolence, and Universalism).
-- **Asymmetric Styling & Audio Feedback**: Positive, neutral, and opposing ratings are uniquely color-coded and trigger specialized Web Audio click responses.
-
 ---
 
 ## 📂 Project Content Sub-Domains
@@ -133,9 +113,6 @@ The workspace provides validated items for each exam:
 ### Korn Ferry Talent Q Pool (NEW)
 1. **Adaptive Numerical Tree (12 Total Items)**: Mapped across 4 position states. Each position contains low, mid, and high difficulty levels of complex variable nested tables, queried by numerical cross-referencing sub-questions.
 
-### Barrett Values Assessment Pool (NEW)
-1. **Standalone Core Values dictionary (100 words)**: Covers 100 professional values keywords, each embedded with an exact 4-word definition tag. Tested via a 1-item interactive sorting interface.
-
 ---
 
 ## 💡 Technical Implementation Details
@@ -144,10 +121,6 @@ The workspace contains modular, type-safe files built with React, TypeScript, an
 
 - `/src/types.ts`: Structured types for questions, telemetry logging records, and phase shifts.
 - `/src/data/questions.ts`: High-fidelity database containing WPT-R items.
-- `/src/data/bva_values.ts`: Comprehensive dictionary of 100 standalone professional core values with 4-word definitions.
-- `/src/data/bva_questions.ts`: Aligned question database node for Barrett Values Assessment.
-- `/src/data/svq_statements.ts`: Comprehensive pool of 57 distinct self-direction and universal human value statements.
-- `/src/data/svq_questions.ts`: Aligned question database node for Schwartz Values Questionnaire.
 - `/src/data/ccat_questions.ts`: High-fidelity database containing CCAT items with 2D spatial coordinate pattern grids.
 - `/src/data/ravens_questions.ts`: High-fidelity database containing Raven's Matrices items.
 - `/src/data/cfit_questions.ts`: High-fidelity database containing CFIT items.
@@ -163,7 +136,6 @@ The workspace contains modular, type-safe files built with React, TypeScript, an
 - `/src/components/PacedMatrix.tsx`: Standard index tracker supporting dynamic layout variants and paced timers.
 - `/src/components/ActiveQuestion.tsx`: Visual option selector supporting visual grid layouts, coordinate click telemetry, standard options, verbal passages, numerical reference tables, Inductive flowchart vector graphs, and interactive Talent Q search/sort tables.
 - `/src/components/InteractionSandbox.tsx`: Custom HTML5 canvas physics simulator representing BART inflation risks, complete with particle systems and a telemetry dashboard.
-- `/src/components/LinearScaler.tsx`: High-fidelity, multi-tiered interactive 9-point asymmetric rating component with discrete radio-toggle segments, responsive progress matrices, audio feedback, and dimension aggregators.
 - `/src/components/RavenGraphicRenderer.tsx`: Direct SVG rendering core supporting geometric primitives, fills, striped/dotted overlays, and topological dot coords.
 - `/src/components/TrackingOverlay.tsx`: Telemetric click-detector, copy-grab safeguard, and blur sensor.
 - `/src/components/FeedbackScreen.tsx`: Detailed scoring results mapped to specialized cognitive intelligence ranges and telemetry analytics.

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Sparkles, Scale, Check, X, MessageSquare, Users, DollarSign, ShieldAlert } from 'lucide-react';
+import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Sparkles, Scale, Check, X } from 'lucide-react';
 import { Question, SubDomain } from '../types';
 import RavenGraphicRenderer from './RavenGraphicRenderer';
 import { WATSON_GLASER_QUESTIONS } from '../data/watson_glaser_questions';
@@ -314,27 +314,6 @@ export default function ActiveQuestion({
             WGCTA Interpretation
           </span>
         );
-      case 'sjt_disputes':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
-            <Users className="w-3.5 h-3.5" />
-            SJT Team Disputes
-          </span>
-        );
-      case 'sjt_budget':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
-            <DollarSign className="w-3.5 h-3.5" />
-            SJT Operational Budget
-          </span>
-        );
-      case 'sjt_ethics':
-        return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-full font-mono uppercase animate-fade-in">
-            <ShieldAlert className="w-3.5 h-3.5" />
-            SJT Ethical Compliance
-          </span>
-        );
     }
   };
 
@@ -392,12 +371,6 @@ export default function ActiveQuestion({
         return "Deductive Logic. Evaluate whether the proposed conclusion must follow necessarily from the given passage.";
       case 'watson_glaser_interpretation':
         return "Interpretation. Judge whether the proposed conclusion follows logically from the information given.";
-      case 'sjt_disputes':
-        return "Team Conflict Resolution. Choose the response that optimizes team collaboration, takes responsibility, and maintains professional accountability.";
-      case 'sjt_budget':
-        return "Resource Management. Choose the strategic action that maximizes cost-efficiency while protecting vital product security, QA processes, and human capital.";
-      case 'sjt_ethics':
-        return "Compliance & Integrity. Choose the ethical action that respects user privacy, follows legal compliance guidelines, and manages business disruptions strategically.";
     }
   };
 
@@ -718,224 +691,6 @@ export default function ActiveQuestion({
                 <ChevronRight className="w-3.5 h-3.5" />
               </motion.button>
             </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (question.sjtThread) {
-    const thread = question.sjtThread;
-    
-    // Get Channel Name based on subdomain
-    const channelName = (() => {
-      if (question.subDomain === 'sjt_disputes') return 'proj-core-delivery';
-      if (question.subDomain === 'sjt_budget') return 'finance-alerts';
-      if (question.subDomain === 'sjt_ethics') return 'security-confidential';
-      return 'general';
-    })();
-
-    return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6 animate-fade-in" id="sjt-workspace">
-        {/* Question Header Status */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="text-sm font-semibold text-indigo-600 font-mono">
-              SCENARIO {question.id.toString().padStart(2, '0')} / {totalQuestions}
-            </div>
-            {getSubDomainBadge(question.subDomain)}
-            <span className="text-[10px] font-mono px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-md uppercase tracking-wider font-bold">
-              SJT ATTITUDES
-            </span>
-          </div>
-
-          <button
-            onClick={onToggleFlag}
-            className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border font-medium transition-all ${
-              isFlagged
-                ? 'bg-amber-100 border-amber-300 text-amber-800'
-                : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-            title="Flag this scenario to review later"
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${isFlagged ? 'fill-amber-600' : ''}`} />
-            {isFlagged ? 'Flagged' : 'Flag for Review'}
-          </button>
-        </div>
-
-        {/* Split-pane workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2 items-stretch" id="sjt-split-workspace">
-          {/* Left Viewport: Slack/Teams Mock Chat Stream */}
-          <div className="lg:col-span-7 bg-slate-900 border border-slate-950 rounded-2xl flex flex-col justify-between overflow-hidden shadow-lg h-[550px]" id="sjt-left-pane">
-            
-            {/* Mock Slack/Teams Workspace Header */}
-            <div className="bg-[#1a1d21] border-b border-[#2d3136] px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400 font-bold font-mono">#</span>
-                <span className="text-white font-semibold text-sm tracking-tight">{channelName}</span>
-                <span className="w-2 h-2 bg-emerald-500 rounded-full ml-1" title="Active channel" />
-              </div>
-              <div className="flex items-center gap-3 text-slate-400">
-                <span className="text-xs font-mono bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-md text-slate-300">
-                  ⚡ Enterprise Slack Mock
-                </span>
-              </div>
-            </div>
-
-            {/* Chat Messages Body (Scrollable stream layout) */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#1a1d21]">
-              {thread.map((msg, idx) => {
-                // Get Initials of sender
-                const initials = msg.sender.split(' ').map(n => n[0]).join('');
-                return (
-                  <div key={idx} className="flex items-start gap-3 text-slate-300 hover:bg-[#222529]/35 p-1 rounded-lg transition-colors">
-                    {/* User Avatar Circle */}
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-xs ${msg.avatarColor || 'bg-slate-700'} shrink-0 shadow-inner`}>
-                      {initials}
-                    </div>
-                    {/* Message Details */}
-                    <div className="space-y-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-white font-bold text-sm tracking-tight">{msg.sender}</span>
-                        <span className="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-1.5 py-0.25 rounded">
-                          {msg.role}
-                        </span>
-                        <span className="text-[10px] text-slate-500 font-mono">{msg.timestamp}</span>
-                      </div>
-                      <p className="text-sm text-slate-200 leading-relaxed font-sans font-medium whitespace-pre-wrap">
-                        {msg.text}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Silent Telemetry Action Indicator */}
-              <div className="pt-2 border-t border-[#2d3136] flex items-center gap-2 text-[10px] font-mono text-indigo-400">
-                <span className="animate-pulse">●</span>
-                <span>TELEMETRY SENSORS ACTIVE: Tracking response click coordinates & response latency...</span>
-              </div>
-            </div>
-
-            {/* Mock Slack/Teams Reply Footer */}
-            <div className="p-3 bg-[#1a1d21] border-t border-[#2d3136]">
-              <div className="border border-[#42464c] rounded-lg bg-[#222529] p-2 text-xs text-slate-400 flex flex-col gap-2 shadow-inner">
-                <div className="italic text-slate-400 font-sans pl-1">
-                  Draft reply: select one of the action options on the right pane to compose and dispatch...
-                </div>
-                <div className="flex items-center justify-between border-t border-[#2d3136]/60 pt-2 text-slate-400">
-                  <div className="flex items-center gap-2.5 pl-1">
-                    <span className="font-bold hover:text-white cursor-default">Aa</span>
-                    <span className="font-bold hover:text-white cursor-default">@</span>
-                    <span className="font-bold hover:text-white cursor-default">🙂</span>
-                    <span className="font-mono hover:text-[#f1f5f9] cursor-default">{"</>"}</span>
-                  </div>
-                  <div className="text-[10px] font-mono uppercase bg-indigo-950/70 text-indigo-300 border border-indigo-900/40 px-2 py-0.5 rounded-md">
-                    Reply Mode: Single-Click Send
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Viewport: Clickable Response Blocks */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-6" id="sjt-right-pane">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <div className="text-[10px] font-black font-mono text-slate-450 uppercase tracking-widest">
-                  🛡️ CONTEXTUAL SCENARIO
-                </div>
-                <h4 className="text-sm font-bold text-slate-800 leading-snug font-sans tracking-tight">
-                  {question.prompt}
-                </h4>
-              </div>
-
-              <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
-                <Flame className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0 animate-pulse" />
-                <span className="text-[11px] font-medium text-slate-500">
-                  <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">
-                  Select Reply Draft (Clicking sends reply immediately)
-                </div>
-
-                <div className="space-y-3">
-                  {Object.entries(question.options).map(([key, value]) => {
-                    const optKey = key as 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-                    const isSelected = selectedOption === optKey;
-
-                    return (
-                      <button
-                        type="button"
-                        key={optKey}
-                        id={`option-${question.id}-${optKey}`}
-                        onClick={(e) => {
-                          // Standard action tracking coordinate recorder
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const x = Math.round(e.clientX - rect.left);
-                          const y = Math.round(e.clientY - rect.top);
-                          
-                          // Track option, then immediately submit to make it a single-click submit as requested
-                          onSelectOption(optKey, { x, y });
-                          
-                          // Use setTimeout to ensure state is registered before advancing
-                          setTimeout(() => {
-                            onSubmitAnswer();
-                          }, 10);
-                        }}
-                        className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 relative shadow-sm cursor-pointer group text-slate-700 hover:text-slate-900 ${
-                          isSelected
-                            ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 ring-2 ring-indigo-100 scale-[1.01]'
-                            : 'border-slate-150 bg-white hover:border-indigo-300 hover:shadow-md hover:bg-indigo-50/5'
-                        }`}
-                      >
-                        {/* Draft Reply ID Pill */}
-                        <span
-                          className={`mt-0.5 w-6 h-6 shrink-0 flex items-center justify-center rounded-lg text-xs font-mono font-bold border transition-colors ${
-                            isSelected
-                              ? 'bg-indigo-600 text-white border-indigo-700'
-                              : 'bg-slate-100 text-slate-500 border-slate-200 group-hover:bg-indigo-100 group-hover:text-indigo-700 group-hover:border-indigo-200'
-                          }`}
-                        >
-                          {optKey}
-                        </span>
-
-                        <div className="flex-1 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 group-hover:text-indigo-600 transition-colors">
-                              Draft Option {optKey}
-                            </span>
-                            <span className="text-[9px] font-mono text-slate-400 group-hover:inline hidden animate-fade-in text-indigo-500 font-bold">
-                              Click to send 🚀
-                            </span>
-                          </div>
-                          <p className="text-xs sm:text-xs leading-relaxed font-sans font-semibold">
-                            "{value}"
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Extra manual controls */}
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-              <button
-                onClick={onSkip}
-                className="px-4 py-2 bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl text-xs font-medium transition-colors cursor-pointer"
-              >
-                Skip Scenario / Pass
-              </button>
-              <div className="text-[10px] font-mono text-slate-400">
-                Attitudes & Behaviors Assessment
-              </div>
-            </div>
-
           </div>
         </div>
       </div>

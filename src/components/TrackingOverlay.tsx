@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldAlert, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TelemetryEvent } from '../types';
 
@@ -34,7 +34,7 @@ export default function TrackingOverlay({ children, onLogEvent, isActive }: Trac
         target: (e.target as HTMLElement).tagName,
       };
       onLogEvent(event);
-      triggerWarning("Security Protocol: Right-clicking and context menus are disabled inside the assessment environment.");
+      triggerWarning("Right-click context menus are disabled during active tests.");
     };
 
     const handleCopy = (e: ClipboardEvent) => {
@@ -46,7 +46,7 @@ export default function TrackingOverlay({ children, onLogEvent, isActive }: Trac
         target: (e.target as HTMLElement).tagName,
       };
       onLogEvent(event);
-      triggerWarning("Security Alert: Copying text is restricted to protect psychometric integrity.");
+      triggerWarning("Copying text is disabled during active tests.");
     };
 
     // 2. Track window focus lost (Blur)
@@ -58,7 +58,7 @@ export default function TrackingOverlay({ children, onLogEvent, isActive }: Trac
         target: 'window',
       };
       onLogEvent(event);
-      triggerWarning("Proctor Notice: Window lost focus. External lookup triggers are recorded in behavioral logs.");
+      triggerWarning("Window focus lost. This event has been recorded.");
     };
 
     // 3. Overall click tracker to identify random/misclick patterns
@@ -97,27 +97,18 @@ export default function TrackingOverlay({ children, onLogEvent, isActive }: Trac
 
   return (
     <div className="relative select-none" style={{ WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' }}>
-      {/* Alert Warning Toast */}
+      {/* Notice Toast */}
       <AnimatePresence>
         {warningMessage && (
           <motion.div
-            initial={{ opacity: 0, y: -50, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-18 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4"
           >
-            <div className="bg-slate-900 border border-slate-700 text-white p-4 rounded-xl shadow-2xl flex items-start gap-3">
-              <div className="p-1 bg-amber-500/10 text-amber-500 rounded-lg shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-400 font-mono">
-                  Telemetry Triggered
-                </h4>
-                <p className="text-xs text-slate-300 leading-relaxed font-sans font-medium">
-                  {warningMessage}
-                </p>
-              </div>
+            <div className="bg-slate-900 text-white px-4 py-3 flex items-start gap-2.5 text-xs border border-slate-700">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-slate-200 leading-relaxed">{warningMessage}</p>
             </div>
           </motion.div>
         )}

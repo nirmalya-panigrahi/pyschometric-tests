@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Brain, Sparkles, LogOut, Info, ShieldCheck, AlertCircle, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { QUESTIONS } from './data/questions';
 import { CCAT_QUESTIONS } from './data/ccat_questions';
 import { RAVENS_QUESTIONS } from './data/ravens_questions';
@@ -438,48 +438,26 @@ export default function App() {
     <TrackingOverlay isActive={phase === 'active'} onLogEvent={handleLogTelemetry}>
       <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
         
-        {/* Global Nav Header */}
-        <header className="bg-white border-b border-slate-200/80 px-6 py-4 flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-3">
-            <button 
+        {/* Minimal navigation only when inside an assessment flow */}
+        {phase !== 'hero' && (
+          <nav className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between">
+            <button
               onClick={handleRestartToHub}
-              className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md hover:bg-indigo-700 transition-colors cursor-pointer"
-              title="Return to Selection Hub"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
             >
-              <Brain className="w-5 h-5" />
+              <Home className="w-4 h-4" />
+              <span>All Assessments</span>
             </button>
-            <div>
-              <h1 className="text-base font-bold text-slate-800 tracking-tight">Standardized Assessment Hub</h1>
-              <span className="text-[10px] text-indigo-600 font-mono font-bold tracking-wider uppercase">
-                {phase === 'hero' ? 'PORTAL INDEX' : selectedTest === 'ccat' ? 'CRITERIA CCAT ACTIVE' : 'WONDERLIC WPT-R ACTIVE'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Secure Session</span>
-            </div>
-            {phase !== 'hero' && (
-              <button
-                onClick={handleRestartToHub}
-                className="flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-250 text-slate-700 text-xs font-medium rounded-lg transition-colors cursor-pointer"
-              >
-                <Home className="w-3.5 h-3.5" />
-                <span>Hub</span>
-              </button>
-            )}
             {phase === 'active' && (
               <button
                 onClick={handleFinishTest}
-                className="px-4 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-medium text-rose-700 border border-rose-200 bg-rose-50 hover:bg-rose-100 rounded-md transition-colors cursor-pointer"
               >
                 Submit Early
               </button>
             )}
-          </div>
-        </header>
+          </nav>
+        )}
 
         {/* Dynamic Countdown Banner (Only visible during Assessment) */}
         {phase === 'active' && (
@@ -571,41 +549,40 @@ export default function App() {
                       }
                     />
 
-                    {/* Keyboard Shortcuts Helper Drawer */}
-                    <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-widest font-mono flex items-center gap-1.5">
-                        <Info className="w-3.5 h-3.5 text-slate-400" />
-                        Keyboard Shortcut Keys
+                    {/* Keyboard Shortcuts */}
+                    <div className="border-t border-slate-200 pt-4 space-y-2">
+                      <h4 className="text-xs font-medium text-slate-600">
+                        Keyboard shortcuts
                       </h4>
-                      <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-500">
+                      <div className="space-y-1.5 text-xs text-slate-500">
                         {selectedTest === 'pica' ? (
                           <>
-                            <div className="flex justify-between p-1.5 bg-white rounded border border-slate-200/50">
-                              <span>Pick A - D:</span>
-                              <kbd className="bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-bold border font-sans">1 - 4</kbd>
+                            <div className="flex justify-between">
+                              <span>Select A–D</span>
+                              <kbd className="font-mono text-slate-800">1–4</kbd>
                             </div>
-                            <div className="flex justify-between p-1.5 bg-white rounded border border-slate-200/50">
-                              <span>Skip Item:</span>
-                              <kbd className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-bold border font-sans">Space</kbd>
+                            <div className="flex justify-between">
+                              <span>Skip item</span>
+                              <kbd className="font-mono text-slate-800">Space</kbd>
                             </div>
                           </>
                         ) : (
                           <>
-                            <div className="flex justify-between p-1.5 bg-white rounded border border-slate-200/50">
-                              <span>{selectedTest === 'ravens' ? 'Pick A - F:' : 'Pick A - E:'}</span>
-                              <kbd className="bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-bold border font-sans">
-                                {selectedTest === 'ravens' ? 'A-F' : 'A-E'}
+                            <div className="flex justify-between">
+                              <span>{selectedTest === 'ravens' ? 'Select A–F' : 'Select A–E'}</span>
+                              <kbd className="font-mono text-slate-800">
+                                {selectedTest === 'ravens' ? 'A–F' : 'A–E'}
                               </kbd>
                             </div>
-                            <div className="flex justify-between p-1.5 bg-white rounded border border-slate-200/50">
-                              <span>Skip Item:</span>
-                              <kbd className="bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-bold border font-sans">➔</kbd>
+                            <div className="flex justify-between">
+                              <span>Skip item</span>
+                              <kbd className="font-mono text-slate-800">Right Arrow</kbd>
                             </div>
                           </>
                         )}
-                        <div className="flex justify-between p-1.5 bg-white rounded border border-slate-200/50 col-span-2">
-                          <span>Submit Current Item:</span>
-                          <kbd className="bg-slate-100 px-1 py-0.5 rounded text-slate-800 font-bold border font-sans">Enter</kbd>
+                        <div className="flex justify-between">
+                          <span>Submit item</span>
+                          <kbd className="font-mono text-slate-800">Enter</kbd>
                         </div>
                       </div>
                     </div>
@@ -625,17 +602,6 @@ export default function App() {
             )}
           </AnimatePresence>
         </main>
-
-        {/* Global Standard footer */}
-        <footer className="bg-white border-t border-slate-200 py-6 px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 font-sans mt-8">
-          <div>
-            © 2026 standardized testing systems, Inc. General Mental Ability Scales.
-          </div>
-          <div className="flex gap-4 mt-2 md:mt-0 font-mono">
-            <span>PLATFORM VER: 3.6.0</span>
-            <span>SEC_SESSION_ID: {activeQuestionsList.length}-SEC</span>
-          </div>
-        </footer>
 
       </div>
     </TrackingOverlay>

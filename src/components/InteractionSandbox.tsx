@@ -840,15 +840,12 @@ export default function InteractionSandbox({
       return (
         <div id="birkman-completion-screen" className="max-w-4xl mx-auto bg-white border border-slate-200 rounded-3xl p-8 shadow-xl space-y-8">
           <div className="text-center space-y-4">
-            <div className="w-20 h-20 bg-indigo-50 border border-indigo-150 text-indigo-600 rounded-full flex items-center justify-center mx-auto shadow-sm animate-pulse">
-              <CheckCircle className="w-10 h-10" />
+            <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+              <CheckCircle className="w-8 h-8" />
             </div>
-            <div className="space-y-2">
-              <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold rounded-full uppercase tracking-wider">
-                Assessment Compiled
-              </span>
-              <h2 className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
-                Birkman Component Test Complete
+            <div className="space-y-1">
+              <h2 className="text-2xl font-semibold text-slate-900 font-sans tracking-tight">
+                Data evaluation complete
               </h2>
               <p className="text-slate-500 max-w-lg mx-auto text-sm leading-relaxed">
                 Your cognitive-style metrics, micro-interaction speeds, and logical coordinate isolation accuracy have been successfully calibrated.
@@ -1036,8 +1033,8 @@ export default function InteractionSandbox({
                 </h3>
               </div>
               <div className="text-right">
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400">
-                  <Search className="w-3.5 h-3.5 animate-pulse" /> Precision Hit Selector Active
+                <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-500">
+                  <Search className="w-3.5 h-3.5" /> Coordinate selector
                 </span>
               </div>
             </div>
@@ -1325,7 +1322,7 @@ export default function InteractionSandbox({
                 ) : isWrongClicked ? (
                   <AlertTriangle className="w-6 h-6" />
                 ) : (
-                  <Search className="w-6 h-6 animate-pulse" />
+                  <Search className="w-6 h-6" />
                 )}
               </div>
 
@@ -1427,12 +1424,12 @@ export default function InteractionSandbox({
 
           {/* Floater risk meter */}
           <div className="absolute top-4 left-4 bg-white/90 backdrop-blur border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2 text-xs shadow-md">
-            <Flame className={`w-4 h-4 ${pumpCount > explosionThreshold - 2 ? 'text-rose-500 animate-pulse' : pumpCount > explosionThreshold / 2 ? 'text-amber-500' : 'text-slate-400'}`} />
+            <Flame className={`w-4 h-4 ${pumpCount > explosionThreshold - 2 ? 'text-rose-500' : pumpCount > explosionThreshold / 2 ? 'text-amber-500' : 'text-slate-400'}`} />
             <div>
-              <div className="text-[9px] text-slate-400 font-mono font-bold uppercase">Dynamic Tension</div>
-              <div className="font-bold font-mono text-slate-700">
+              <div className="text-[10px] text-slate-500">Pressure</div>
+              <div className="font-semibold font-mono text-slate-700 text-xs">
                 {pumpCount > explosionThreshold - 2 ? (
-                  <span className="text-rose-600 animate-pulse">EXTREME BURST PATH</span>
+                  <span className="text-rose-600">Near limit</span>
                 ) : pumpCount > explosionThreshold / 2 ? (
                   <span className="text-amber-600">HIGH COMPRESSION</span>
                 ) : (
@@ -1494,7 +1491,7 @@ export default function InteractionSandbox({
                     onClick={onFinish}
                     className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold font-mono text-sm tracking-wider shadow-lg hover:shadow-indigo-500/20 transition-all cursor-pointer"
                   >
-                    GENERATE DIAGNOSTIC RE-CALIBRATION
+                    GENERATE REPORT
                   </button>
                 </div>
               </motion.div>
@@ -1509,8 +1506,8 @@ export default function InteractionSandbox({
             disabled={isPopped || isGameOver}
             className="py-4 px-6 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:hover:bg-slate-900 text-white rounded-xl font-bold font-mono tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer group"
           >
-            <TrendingUp className="w-4 h-4 text-indigo-400 animate-bounce" />
-            <span>PUMP (+2x Multiplier)</span>
+            <TrendingUp className="w-4 h-4 text-indigo-400" />
+            <span>Pump (2x)</span>
           </button>
 
           <button

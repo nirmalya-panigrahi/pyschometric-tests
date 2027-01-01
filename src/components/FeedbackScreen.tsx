@@ -368,7 +368,7 @@ export default function FeedbackScreen({
         >
           <div className="space-y-4">
             <h3 className="text-sm font-semibold text-slate-800 tracking-tight flex items-center gap-2">
-              <Activity className="w-4 h-4 text-rose-500 animate-pulse" />
+              <Activity className="w-4 h-4 text-rose-500" />
               Proctor Telemetry Audit
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
@@ -378,7 +378,7 @@ export default function FeedbackScreen({
             <div className="space-y-2 pt-2">
               <div className="flex justify-between items-center p-2.5 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-xs font-medium text-slate-600">Off-Screen Focus Loss</span>
-                <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${blurs > 0 ? 'bg-rose-100 text-rose-800 animate-pulse' : 'bg-slate-200 text-slate-600'}`}>
+                <span className={`text-xs font-mono font-semibold tabular-nums ${blurs > 0 ? 'text-rose-700' : 'text-slate-600'}`}>
                   {blurs} events
                 </span>
               </div>
@@ -414,7 +414,7 @@ export default function FeedbackScreen({
           <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-start gap-2 mt-4 text-[11px] text-slate-500 leading-normal">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 mt-0.5" />
             <span>
-              <strong>Integrity Quotient:</strong> {copies + blurs + rightclicks + calcsBlocked === 0 ? "Excellent Profile (100% Secure)" : "Telemetry Alterations Logged"}
+              <strong>Session integrity:</strong> {copies + blurs + rightclicks + calcsBlocked === 0 ? "No violations recorded" : "Events recorded above"}
             </span>
           </div>
         </motion.div>
@@ -524,7 +524,7 @@ export default function FeedbackScreen({
               else if (ans === 'C') { ptsRepr = '8x - 32x'; badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-250'; }
               else if (ans === 'D') { ptsRepr = '64x - 256x'; badgeColor = 'bg-teal-50 text-teal-800 border-teal-200'; }
               else if (ans === 'E') { ptsRepr = '512x - 2048x'; badgeColor = 'bg-indigo-50 text-indigo-800 border-indigo-200'; }
-              else if (ans === 'F') { ptsRepr = '4096x+'; badgeColor = 'bg-purple-50 text-purple-800 border-purple-200 font-bold animate-pulse'; }
+              else if (ans === 'F') { ptsRepr = '4096x+'; badgeColor = 'bg-purple-50 text-purple-800 border-purple-200 font-bold'; }
 
               return (
                 <div key={q.id} className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200/60 rounded-xl font-mono text-xs">

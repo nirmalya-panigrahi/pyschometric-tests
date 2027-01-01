@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Sparkles, Scale, Check, X } from 'lucide-react';
+import { HelpCircle, Calculator, Book, Hash, Bookmark, ChevronRight, Flame, Grid3X3, Layers, ArrowUpDown, Search, Scale, Check, X } from 'lucide-react';
 import { Question, SubDomain } from '../types';
 import RavenGraphicRenderer from './RavenGraphicRenderer';
 import { WATSON_GLASER_QUESTIONS } from '../data/watson_glaser_questions';
@@ -449,8 +449,8 @@ export default function ActiveQuestion({
               ITEM {question.id.toString().padStart(2, '0')} / {totalQuestions}
             </div>
             {getSubDomainBadge(question.subDomain)}
-            <span className="text-[10px] font-mono px-2 py-0.5 bg-violet-100 text-violet-800 font-bold rounded-md uppercase tracking-wider animate-pulse flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Adaptive Routing
+            <span className="text-xs font-mono text-slate-500">
+              Adaptive
             </span>
           </div>
 
@@ -626,13 +626,9 @@ export default function ActiveQuestion({
               </p>
             </div>
 
-            {/* Guideline Banner */}
-            <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
-              <Flame className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0 animate-pulse" />
-              <span className="text-[11px] font-medium text-slate-500">
-                <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
-              </span>
-            </div>
+            <p className="text-xs text-slate-500 border-l border-slate-200 pl-3">
+              {getSubDomainGuideline(question.subDomain)}
+            </p>
 
             {/* Multi-choice Radio List Block */}
             <div className="space-y-2">
@@ -875,13 +871,9 @@ export default function ActiveQuestion({
                 </button>
               </div>
 
-              {/* Guideline bar */}
-              <div className="bg-white border border-slate-150 p-3 rounded-xl flex items-center gap-2">
-                <Flame className="w-3.5 h-3.5 text-indigo-500 animate-pulse flex-shrink-0" />
-                <span className="text-[11px] font-sans font-medium text-slate-500">
-                  <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
-                </span>
-              </div>
+              <p className="text-xs text-slate-500 border-l border-slate-200 pl-3">
+                {getSubDomainGuideline(question.subDomain)}
+              </p>
             </div>
 
             {/* Navigation and Submission Buttons */}
@@ -1001,13 +993,9 @@ export default function ActiveQuestion({
               </p>
             </div>
 
-            {/* Guideline Banner */}
-            <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
-              <Flame className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0 animate-pulse" />
-              <span className="text-[11px] font-medium text-slate-500">
-                <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
-              </span>
-            </div>
+            <p className="text-xs text-slate-500 border-l border-slate-200 pl-3">
+              {getSubDomainGuideline(question.subDomain)}
+            </p>
 
             {/* Multi-choice Radio List Block */}
             <div className="space-y-2">
@@ -1215,7 +1203,7 @@ export default function ActiveQuestion({
                 <div key={index} className="aspect-square bg-white rounded-xl border border-slate-200/80 p-1.5 flex items-center justify-center relative shadow-sm overflow-hidden">
                   {item.shape === 'missing' ? (
                     <div className="w-full h-full flex items-center justify-center border-2 border-dashed border-violet-300 rounded-lg bg-violet-50/30">
-                      <span className="text-sm font-black font-mono text-violet-500 animate-pulse">?</span>
+                      <span className="text-sm font-semibold font-mono text-violet-500">?</span>
                     </div>
                   ) : (
                     <RavenGraphicRenderer graphic={item} size={90} />
@@ -1258,7 +1246,7 @@ export default function ActiveQuestion({
                 <div key={index} className="aspect-square bg-white rounded-xl border border-slate-200/80 p-2 flex items-center justify-center relative shadow-sm">
                   {item.shape === 'missing' ? (
                     <div className="w-full h-full flex items-center justify-center border-2 border-dashed border-emerald-300 rounded-lg bg-emerald-50/30">
-                      <span className="text-xs font-black font-mono text-emerald-500 animate-pulse">?</span>
+                      <span className="text-xs font-semibold font-mono text-emerald-500">?</span>
                     </div>
                   ) : (
                     <RavenGraphicRenderer graphic={item} size={80} />
@@ -1312,13 +1300,9 @@ export default function ActiveQuestion({
         )}
       </div>
 
-      {/* Warning/Guideline banner */}
-      <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center gap-2.5">
-        <Flame className="w-3.5 h-3.5 text-indigo-500 flex-shrink-0 animate-pulse" />
-        <span className="text-[11px] font-medium text-slate-500">
-          <strong>Guideline:</strong> {getSubDomainGuideline(question.subDomain)}
-        </span>
-      </div>
+      <p className="text-xs text-slate-500 border-l border-slate-200 pl-3">
+        {getSubDomainGuideline(question.subDomain)}
+      </p>
 
       {/* --- MULTIPLE-CHOICE OPTIONS GRID --- */}
       <div className="space-y-3">
